@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DalalPulse — NSE &amp; Macro Intelligence Terminal</title>
+
+  <!-- Fonts: Inter for UI, JetBrains Mono for financial figures -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Subtle custom scrollbar for terminal polish */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+    /* Prose styling for AI Markdown Briefings */
+    .briefing-content h3 { font-size: 1.05rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .briefing-content h4 { font-size: 0.95rem; font-weight: 600; margin-top: 0.9rem; margin-bottom: 0.35rem; }
+    .briefing-content p { margin-bottom: 0.65rem; line-height: 1.6; font-size: 0.9rem; }
+    .briefing-content ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.75rem; font-size: 0.9rem; }
+    .briefing-content li { margin-bottom: 0.35rem; line-height: 1.55; }
+    .briefing-content strong { font-weight: 600; }
+    .briefing-content hr { margin: 1rem 0; border-color: rgba(148, 163, 184, 0.2); }
+    .briefing-content code { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 0.1rem 0.35rem; border-radius: 0.25rem; background: rgba(148, 163, 184, 0.15); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- ================= HEADER & NAVIGATION ================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+            <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">DalalPulse</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">NSE Terminal</span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Bengaluru Retail &amp; Macro Intelligence</p>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-slate-500 dark:text-slate-400">Portfolio:</span>
+            <span id="headerPortfolioVal" class="font-mono font-semibold">₹94,602.35</span>
+            <span id="headerPortfolioPnl" class="font-mono text-emerald-600 dark:text-emerald-400">(+1.07%)</span>
+          </div>
+
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition" title="Toggle Light/Dark Mode">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Tab Navigation Bar -->
+      <nav class="flex items-center gap-1 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar" aria-label="Main Tabs">
+        <button onclick="switchTab('briefing')" data-tab="briefing" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Morning Briefing</span>
+        </button>
+        <button onclick="switchTab('portfolio')" data-tab="portfolio" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Portfolio &amp; CSV Sync</span>
+        </button>
+        <button onclick="switchTab('macro')" data-tab="macro" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          <span>Macro &amp; Trackers</span>
+        </button>
+        <button onclick="switchTab('analytics')" data-tab="analytics" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>Analytics &amp; Risk Radar</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: MORNING BRIEFING ==================== -->
+    <section id="tab-briefing" class="tab-panel space-y-6">
+
+      <!-- Top 4-Metric Macro Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="topMacroStrip">
+        <!-- Rendered dynamically from Macro Trackers -->
+      </div>
+
+      <!-- Benchmark Index Cards (Inline Editable) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i>
+            NSE Benchmark Levels
+          </h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Click any card's edit icon to update daily levels</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="benchmarkCardsGrid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- AI Command Center & Briefing Display -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Main Briefing Area -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Gemini AI Analyst
+                  </span>
+                  <span id="activeBriefingDate" class="text-xs font-mono text-slate-500 dark:text-slate-400"></span>
+                </div>
+                <h2 id="activeBriefingTitle" class="text-lg font-bold mt-1.5">Daily Morning NSE &amp; Portfolio Briefing</h2>
+              </div>
+
+              <button id="generateBriefingBtn" onclick="generateDailyBriefing()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/20 transition active:scale-[0.98] shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Generate Daily AI Briefing</span>
+              </button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="briefingLoader" class="hidden py-12 text-center space-y-3">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 animate-pulse">
+                <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+              </div>
+              <p class="text-sm font-medium">Synthesizing your 18 holdings, trailing stops &amp; active macro trackers...</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pulling live NSE &amp; macro context via Gemini AI</p>
+            </div>
+
+            <!-- Rendered Briefing Content -->
+            <div id="briefingContent" class="briefing-content pt-4 text-slate-700 dark:text-slate-300">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Grounding Sources if present -->
+            <div id="briefingSources" class="hidden mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Sources &amp; Citations</p>
+              <div id="briefingSourcesList" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Briefing History Sidebar -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="history" class="w-4 h-4 text-slate-400"></i>
+                Briefing Archive
+              </h3>
+              <span id="briefingCountBadge" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">1 saved</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">All generated briefings persist automatically in your browser.</p>
+            <div id="briefingHistoryList" class="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PORTFOLIO & CSV SYNC ==================== -->
+    <section id="tab-portfolio" class="tab-panel hidden space-y-6">
+
+      <!-- Portfolio Summary KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5" id="portfolioKpiGrid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Zerodha CSV Uploader + Actions -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-5 h-5 text-emerald-500"></i>
+              Zerodha Kite <code class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">holdings.csv</code> Sync
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Upload a new CSV anytime your holdings change. Your existing Trailing Stop-Losses &amp; Notes are preserved automatically.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadUpdatedCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              Download Updated CSV
+            </button>
+            <button onclick="openConfirmModal('Reset Portfolio?', 'This will restore your original 18 Zerodha holdings from Dec 10, 2026.', resetToSampleHoldings)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              Reset to Sample
+            </button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div id="csvDropZone" class="relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-xl p-6 text-center transition cursor-pointer bg-slate-50/50 dark:bg-slate-950/40">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+          <div class="flex flex-col items-center gap-2 pointer-events-none">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-medium">Drag &amp; drop Zerodha <span class="font-mono text-emerald-600 dark:text-emerald-400">holdings.csv</span> here, or click to browse</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Expected columns: Instrument, Qty., Avg. cost, LTP, Invested, Cur. val, P&amp;L, Net chg., Day chg.</p>
+          </div>
+        </div>
+
+        <!-- CSV Diff Summary Banner -->
+        <div id="csvDiffBanner" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="git-compare" class="w-4 h-4"></i>
+              CSV Sync Diff Summary
+            </span>
+            <button onclick="document.getElementById('csvDiffBanner').classList.add('hidden')" class="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="csvDiffDetails" class="text-slate-700 dark:text-slate-300 space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Holdings Table Controls & Table -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-sm">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="holdingsSearch" oninput="renderHoldingsTable()" placeholder="Search ticker (e.g. URBANCO, SYRMA)..." class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="categoryFilter" onchange="renderHoldingsTable()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+              <option value="ALL">All Categories</option>
+              <option value="Direct Equities">Direct Equities</option>
+              <option value="Index & Sector ETFs">Index &amp; Sector ETFs</option>
+              <option value="REITs">REITs</option>
+              <option value="Gold ETFs">Gold ETFs</option>
+            </select>
+            <select id="sortHoldings" onchange="renderHoldingsTable()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+              <option value="curVal-desc">Sort: Value (High → Low)</option>
+              <option value="pnl-desc">Sort: P&amp;L (High → Low)</option>
+              <option value="pnl-asc">Sort: P&amp;L (Low → High)</option>
+              <option value="netChg-desc">Sort: Return % (High → Low)</option>
+              <option value="instrument-asc">Sort: Ticker (A → Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-4">Instrument</th>
+                <th class="py-3 px-3 text-right">Qty</th>
+                <th class="py-3 px-3 text-right">Avg Cost</th>
+                <th class="py-3 px-3 text-right">LTP (Editable)</th>
+                <th class="py-3 px-3 text-right">Cur. Value</th>
+                <th class="py-3 px-3 text-right">P&amp;L (₹ / %)</th>
+                <th class="py-3 px-3 text-right">Trailing SL</th>
+                <th class="py-3 px-3 text-center">SL Status</th>
+                <th class="py-3 px-4 text-right">AI Insight</th>
+              </tr>
+            </thead>
+            <tbody id="holdingsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MACRO & CUSTOM TRACKERS ==================== -->
+    <section id="tab-macro" class="tab-panel hidden space-y-6">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold">Macro &amp; Custom Factor Trackers</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Every tracker here is automatically fed into your Daily AI Morning Briefing.</p>
+        </div>
+        <button onclick="openMacroModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Add Macro Factor / Tracker
+        </button>
+      </div>
+
+      <!-- Macro Cards Grid -->
+      <div id="macroTrackersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Bengaluru Physical Gold vs. Gold ETF Cost-Efficiency Calculator -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h3 class="text-base font-bold flex items-center gap-2">
+              <i data-lucide="coins" class="w-5 h-5 text-amber-500"></i>
+              Bengaluru Physical Gold vs. Gold ETF Cost-Efficiency Calculator
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Compare 24K Bengaluru retail jewellery/coin friction (3% GST + making/wastage) against liquid Gold ETFs (Gold BeES).</p>
+          </div>
+          <span id="calcSpotBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">24K Spot: ₹13,101/g</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+          <!-- Inputs -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex rounded-xl bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800">
+              <button id="goldModeGrams" onclick="setGoldCalcMode('grams')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 shadow-sm transition">By Weight (Grams)</button>
+              <button id="goldModeInr" onclick="setGoldCalcMode('inr')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition">By Amount (₹)</button>
+            </div>
+
+            <div>
+              <label id="goldInputLabel" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Gold Weight (grams)</label>
+              <input type="number" id="goldCalcInput" value="10" min="0.5" step="0.5" oninput="calculateGoldEfficiency()" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-500 dark:text-slate-400">Physical Making &amp; Wastage Charges</span>
+                <span id="makingPctLabel" class="font-mono font-semibold text-amber-600 dark:text-amber-400">15%</span>
+              </div>
+              <input type="range" id="makingPctSlider" min="12" max="18" step="0.5" value="15" oninput="calculateGoldEfficiency()" class="w-full accent-amber-500 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                <span>12%</span><span>15%</span><span>18%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparison Output -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-xl p-4 bg-rose-500/5 border border-rose-500/20 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Physical 24K Gold (BLR)</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400">High Friction</span>
+              </div>
+              <p id="physTotalCost" class="text-xl font-mono font-bold">₹1,55,181</p>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 space-y-1 font-mono">
+                <div class="flex justify-between"><span>Base Bullion:</span><span id="physBase">₹1,31,010</span></div>
+                <div class="flex justify-between"><span>Making/Wastage:</span><span id="physMaking">₹19,652</span></div>
+                <div class="flex justify-between"><span>3% GST:</span><span id="physGst">₹4,520</span></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl p-4 bg-emerald-500/5 border border-emerald-500/20 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Gold ETF (e.g. Gold BeES)</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Optimal Hedge</span>
+              </div>
+              <p id="etfTotalCost" class="text-xl font-mono font-bold">₹1,31,665</p>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 space-y-1 font-mono">
+                <div class="flex justify-between"><span>Spot Equivalent:</span><span id="etfBase">₹1,31,010</span></div>
+                <div class="flex justify-between"><span>Est. Expense/Spread (~0.5%):</span><span id="etfFriction">₹655</span></div>
+                <div class="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold pt-1 border-t border-emerald-500/20">
+                  <span>You Save:</span><span id="goldSavings">₹23,516</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ANALYTICS & RISK RADAR ==================== -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-6">
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <h3 class="text-sm font-bold mb-1">Asset Allocation</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Breakdown by current market value</p>
+          <div class="relative h-64 flex items-center justify-center">
+            <canvas id="allocationChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <h3 class="text-sm font-bold mb-1">Top Winners &amp; Losers by P&amp;L (₹)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Unrealized profit/loss contribution across holdings</p>
+          <div class="relative h-64">
+            <canvas id="pnlBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Automated Risk Audit Cards -->
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
+          <i data-lucide="radar" class="w-4 h-4 text-amber-500"></i>
+          Automated Portfolio Risk Audit
+        </h2>
+        <div id="riskAuditGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODALS & TOAST ================= -->
+
+  <!-- Modal: Add / Edit Macro Tracker -->
+  <div id="macroModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="macroModalTitle" class="text-base font-bold">Add Macro Factor / Tracker</h3>
+        <button onclick="closeMacroModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="macroForm" onsubmit="saveMacroTracker(event)" class="space-y-3.5">
+        <input type="hidden" id="macroEditId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Indicator Name</label>
+          <input type="text" id="macroName" required placeholder="e.g., US 10Y Treasury Yield" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Category</label>
+            <select id="macroCategory" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="Commodities">Commodities</option>
+              <option value="Rates">Rates</option>
+              <option value="Valuation">Valuation</option>
+              <option value="Currency">Currency</option>
+              <option value="Institutional Flows">Institutional Flows</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">NSE Signal</label>
+            <select id="macroSignal" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <option value="Bullish">Bullish</option>
+              <option value="Neutral">Neutral</option>
+              <option value="Bearish">Bearish</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Current Value</label>
+            <input type="text" id="macroValue" required placeholder="e.g., 4.35%" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Change / Trend</label>
+            <input type="text" id="macroChange" placeholder="e.g., +4 bps" class="w-full px-3 py-2 rounded-xl text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Investor Notes</label>
+          <textarea id="macroNotes" rows="2" placeholder="Why this matters for NSE..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeMacroModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Save Tracker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Ask AI Single-Stock Analysis -->
+  <div id="stockAiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h3 id="stockAiModalTitle" class="text-base font-bold">AI Stock Analysis</h3>
+            <p id="stockAiModalSub" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+        </div>
+        <button onclick="closeStockAiModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="stockAiModalBody" class="overflow-y-auto flex-1 briefing-content text-sm text-slate-700 dark:text-slate-300 pr-1">
+        <!-- Populated via Gemini -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Confirmation (No window.confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATA (Preloaded from User's Dec 10, 2026 Zerodha Holdings & Macro)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      HOLDINGS: 'dalalpulse_holdings_v1',
+      BENCHMARKS: 'dalalpulse_benchmarks_v1',
+      MACROS: 'dalalpulse_macros_v1',
+      BRIEFINGS: 'dalalpulse_briefings_v1',
+      THEME: 'dalalpulse_theme_v1',
+    };
+
+    const DEFAULT_HOLDINGS = [
+      { instrument: 'NIFTYBEES', qty: 74, avg: 278.21, ltp: 295.05, invested: 20587.90, curVal: 21833.70, pnl: 1245.80, netChg: 6.05, dayChg: -0.33, category: 'Index & Sector ETFs', sl: null, notes: 'Core Nifty 50 index anchor' },
+      { instrument: 'WAAREEENER', qty: 6, avg: 2993.33, ltp: 2409.15, invested: 17959.95, curVal: 14454.90, pnl: -3505.05, netChg: -19.52, dayChg: 1.01, category: 'Direct Equities', sl: 2160, notes: '52-week low structural support at ₹2,160' },
+      { instrument: 'SYRMA', qty: 6, avg: 858.22, ltp: 1673.45, invested: 5149.30, curVal: 10040.70, pnl: 4891.40, netChg: 94.99, dayChg: 0.32, category: 'Direct Equities', sl: 1540, notes: 'Nomura Buy ₹1,940 target; trail SL' },
+      { instrument: 'INFRABEES', qty: 9, avg: 925.19, ltp: 972.19, invested: 8326.72, curVal: 8749.71, pnl: 422.99, netChg: 5.08, dayChg: -0.15, category: 'Index & Sector ETFs', sl: null, notes: 'Capex & power utilities exposure' },
+      { instrument: 'TCS', qty: 3, avg: 3058.48, ltp: 2689.00, invested: 9175.45, curVal: 8067.00, pnl: -1108.45, netChg: -12.08, dayChg: -0.15, category: 'Direct Equities', sl: 2630, notes: 'Support at ₹2,663 / ₹2,634' },
+      { instrument: 'EMBASSY', qty: 15, avg: 414.28, ltp: 431.27, invested: 6214.27, curVal: 6469.05, pnl: 254.78, netChg: 4.10, dayChg: 0.12, category: 'REITs', sl: null, notes: 'Commercial REIT yield + Dec 16-24 buyback' },
+      { instrument: 'AUTOBEES', qty: 21, avg: 258.15, ltp: 293.19, invested: 5421.24, curVal: 6156.99, pnl: 735.75, netChg: 13.57, dayChg: 0.34, category: 'Index & Sector ETFs', sl: null, notes: 'Beneficiary of sub-$90 Brent crude' },
+      { instrument: 'INFY', qty: 4, avg: 1826.85, ltp: 1230.20, invested: 7307.40, curVal: 4920.80, pnl: -2386.60, netChg: -32.66, dayChg: -1.80, category: 'Direct Equities', sl: null, notes: 'Hold for dividend & INR stability' },
+      { instrument: 'METALIETF', qty: 260, avg: 10.71, ltp: 11.96, invested: 2783.55, curVal: 3109.60, pnl: 326.05, netChg: 11.71, dayChg: -0.83, category: 'Index & Sector ETFs', sl: null, notes: 'Watch SAIL OFS liquidity impact' },
+      { instrument: 'FMCGIETF', qty: 50, avg: 60.08, ltp: 52.94, invested: 3004.12, curVal: 2647.00, pnl: -357.12, netChg: -11.89, dayChg: -0.15, category: 'Index & Sector ETFs', sl: null, notes: 'Defensive low-beta stabilizer' },
+      { instrument: 'RELIANCE', qty: 2, avg: 1293.78, ltp: 1306.60, invested: 2587.55, curVal: 2613.20, pnl: 25.65, netChg: 0.99, dayChg: -1.38, category: 'Direct Equities', sl: null, notes: 'Core long-term hold; O2C aided by lower crude' },
+      { instrument: 'PSUBNKIETF', qty: 20, avg: 89.50, ltp: 100.20, invested: 1789.90, curVal: 2004.00, pnl: 214.10, netChg: 11.96, dayChg: 1.23, category: 'Index & Sector ETFs', sl: null, notes: 'Strong PSU credit momentum' },
+      { instrument: 'BANKBEES', qty: 2, avg: 587.73, ltp: 666.34, invested: 1175.46, curVal: 1332.68, pnl: 157.22, netChg: 13.38, dayChg: 0.15, category: 'Index & Sector ETFs', sl: null, notes: 'Core banking exposure' },
+      { instrument: 'ANANTRAJ', qty: 2, avg: 548.85, ltp: 451.60, invested: 1097.70, curVal: 903.20, pnl: -194.50, netChg: -17.72, dayChg: 0.83, category: 'Direct Equities', sl: null, notes: 'Data-center growth vs RBI 6% repo rate' },
+      { instrument: 'GROWW', qty: 2, avg: 152.76, ltp: 234.02, invested: 305.51, curVal: 468.04, pnl: 162.53, netChg: 53.20, dayChg: -1.45, category: 'Direct Equities', sl: 215, notes: 'Near 52-wk high ₹242.88' },
+      { instrument: 'BEL', qty: 1, avg: 410.60, ltp: 416.10, invested: 410.60, curVal: 416.10, pnl: 5.50, netChg: 1.34, dayChg: 1.00, category: 'Direct Equities', sl: null, notes: 'Defence PSU institutional rotation' },
+      { instrument: 'URBANCO', qty: 2, avg: 131.40, ltp: 188.53, invested: 262.79, curVal: 377.06, pnl: 114.27, netChg: 43.48, dayChg: 0.87, category: 'Direct Equities', sl: 180, notes: 'QIP Floor ₹156.00' },
+      { instrument: 'ITBEES', qty: 1, avg: 44.13, ltp: 38.62, invested: 44.13, curVal: 38.62, pnl: -5.51, netChg: -12.49, dayChg: -1.43, category: 'Index & Sector ETFs', sl: null, notes: 'Starter IT ETF position' },
+    ];
+
+    const DEFAULT_BENCHMARKS = [
+      { id: 'nifty', name: 'Nifty 50', level: '25,963.35', change: '+0.11% (+28.00)', support: '25,840 / 25,800', resistance: '26,042 / 26,150', trend: 'up' },
+      { id: 'sensex', name: 'Sensex', level: '84,512.45', change: '+0.13% (+105.51)', support: '84,220 / 83,900', resistance: '84,925 / 85,021', trend: 'up' },
+      { id: 'banknifty', name: 'Bank Nifty', level: '64,100+', change: '+0.22%', support: '63,900', resistance: '64,400 / 64,800', trend: 'up' },
+    ];
+
+    const DEFAULT_MACROS = [
+      { id: 'm1', name: 'Brent Crude Oil', category: 'Commodities', value: '$89.70/bbl', change: '-1.16% (2-wk low)', signal: 'Bullish', notes: 'Sub-$90 Brent eases domestic inflation & boosts OMC/paint/auto margins.' },
+      { id: 'm2', name: 'WTI Crude Oil', category: 'Commodities', value: '$82.01/bbl', change: 'Flat (+0.1%)', signal: 'Bullish', notes: 'US inventory build (+2.36M bbl) keeps energy prices contained.' },
+      { id: 'm3', name: 'Nifty 50 P/E Ratio', category: 'Valuation', value: '21.15x', change: 'vs 10Y Median 23.23x', signal: 'Neutral', notes: 'Fairly Valued (9% below 10Y median). Supports SIPs & dip buying.' },
+      { id: 'm4', name: 'Bengaluru 24K Gold', category: 'Commodities', value: '₹1,31,010/10g', change: '22K: ₹1,20,090/10g', signal: 'Neutral', notes: 'Use Gold ETFs to avoid 17-25% physical GST/making friction.' },
+      { id: 'm5', name: 'Bengaluru Silver', category: 'Commodities', value: '₹1,64,952/kg', change: '+2.89% (+₹4,636)', signal: 'Bullish', notes: 'Industrial & precious metal rebound.' },
+      { id: 'm6', name: 'USD / INR Exchange', category: 'Currency', value: '₹92.54', change: '+10 paise (Firm)', signal: 'Bullish', notes: 'Stable 92.20–93.10 range despite US Fed 25-bps hike.' },
+      { id: 'm7', name: 'US Fed FOMC Rate', category: 'Rates', value: '4.00%–4.25%', change: '+25 bps (12-0 vote)', signal: 'Neutral', notes: 'Expected hike fully priced in; US equities closed flat.' },
+      { id: 'm8', name: 'RBI Repo Rate', category: 'Rates', value: '6.00%', change: 'Tightened recently', signal: 'Bearish', notes: 'FY27 CPI projected at 5.2%; watch rate-sensitive realty/autos.' },
+      { id: 'm9', name: 'FII / DII Net Flows', category: 'Institutional Flows', value: '+₹3,412 / -₹654 Cr', change: 'FIIs flipped net buyers', signal: 'Bullish', notes: 'Foreign inflows returned ahead of Fed decision.' },
+      { id: 'm10', name: 'India VIX', category: 'Valuation', value: '14.44', change: 'Calm / Low Vol', signal: 'Bullish', notes: 'Contained volatility supports steady uptrend.' },
+    ];
+
+    const DEFAULT_BRIEFING = {
+      id: 'b_init_2026_12_10',
+      date: 'Thu, Dec 10, 2026 • 08:30 AM IST',
+      title: 'Post-Fed Calm, Sub-$90 Brent & Portfolio Trail Stops',
+      markdown: `### 1. Macro Signal Summary
+- **US Fed FOMC (4.00%–4.25%)**: The expected 25-bps hike was fully priced in; US markets closed flat, sparing emerging markets from volatility.
+- **Crude Oil Tailwind**: Brent dipping below **$90/bbl ($89.70)** is a direct margin positive for your **AUTOBEES** (+13.57%) and **RELIANCE** holdings.
+- **Nifty 50 P/E (21.15x)**: Sitting 9% below its 10-year median (23.23x) — firmly in the **Fairly Valued** zone. Continue staggered SIPs rather than chasing gap-ups.
+- **Bengaluru Bullion & INR**: USD/INR is steady at **₹92.54**. Bengaluru 24K gold sits at **₹1,31,010/10g** — remember to use **Gold ETFs** instead of physical gold to save ~₹23,500+ per 10g in GST & making charges.
+
+### 2. NSE Index Outlook (Weekly Expiry)
+- **Nifty 50 (25,963.35)**: Defending **25,840–25,800** keeps bulls positioned to clear the **26,042–26,150** resistance band.
+- **Sensex (84,512.45)** & **Bank Nifty (64,100+)**: FIIs flipped back to net buyers (+₹3,412 Cr), providing support on intraday dips.
+
+### 3. Portfolio-Specific Revised Recommendations
+- **SYRMA (₹1,673.45 | +94.99%) — TRAIL SL**: Nomura initiated coverage with a **₹1,940 Buy target**. Keep your trailing stop-loss firm at **₹1,540** to protect multibagger gains.
+- **URBANCO (₹188.53 | +43.48%) — HOLD / TRAIL SL**: Comfortably above its **₹156.00 QIP institutional floor**. Maintain your trailing stop at **₹180.00**.
+- **WAAREEENER (₹2,409.15 | -19.52%) — WATCH**: Largest single-stock drag (15.3% weight). Do not average down until it reclaims ₹2,550; hard structural support sits at **₹2,160**.
+- **INFY (-32.66%) & TCS (-12.08%) — HOLD**: Combined IT exposure is 13.8%. Hold for dividend yield and INR stability; watch TCS support at **₹2,630**.
+- **EMBASSY REIT (+4.10%) — HOLD**: Employee Trust open-market buyback (Dec 16–24) provides near-term floor.
+
+### 4. Risk Alerts
+- **Zero Gold ETF Hedge**: Your current demat snapshot has **0% Gold ETF allocation**. Consider deploying ₹9,500–₹14,200 into Gold BeES to establish your **10–15% non-correlated volatility hedge**.
+- **Top-2 Concentration**: \`WAAREEENER\` + \`SYRMA\` represent **25.9%** of your portfolio.`,
+      sources: []
+    };
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    let holdings = loadFromStorage(STORAGE_KEYS.HOLDINGS, DEFAULT_HOLDINGS);
+    let benchmarks = loadFromStorage(STORAGE_KEYS.BENCHMARKS, DEFAULT_BENCHMARKS);
+    let macros = loadFromStorage(STORAGE_KEYS.MACROS, DEFAULT_MACROS);
+    let briefings = loadFromStorage(STORAGE_KEYS.BRIEFINGS, [DEFAULT_BRIEFING]);
+    let activeBriefingId = briefings[0]?.id || null;
+    let goldCalcMode = 'grams';
+    let allocationChartInstance = null;
+    let pnlBarChartInstance = null;
+    let confirmCallback = null;
+
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.HOLDINGS, JSON.stringify(holdings));
+      localStorage.setItem(STORAGE_KEYS.BENCHMARKS, JSON.stringify(benchmarks));
+      localStorage.setItem(STORAGE_KEYS.MACROS, JSON.stringify(macros));
+      localStorage.setItem(STORAGE_KEYS.BRIEFINGS, JSON.stringify(briefings));
+    }
+
+    // =========================================================================
+    // 3. FORMATTING & UTILITIES
+    // =========================================================================
+    function formatINR(val, decimals = 2) {
+      if (isNaN(val) || val === null) return '₹0.00';
+      const sign = val < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(val).toLocaleString('en-IN', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-slate-800 text-white border border-slate-700'
+        : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-2 transition-all duration-300 ${colors}`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Lightweight Markdown to HTML converter for Gemini responses
+    function renderMarkdown(md) {
+      if (!md) return '';
+      let html = md
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/^### (.*$)/gim, '<h3 class="text-slate-900 dark:text-white">$1</h3>')
+        .replace(/^#### (.*$)/gim, '<h4 class="text-slate-800 dark:text-slate-200">$1</h4>')
+        .replace(/^---$/gim, '<hr />')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-900 dark:text-white">$1</strong>')
+        .replace(/`(.*?)`/g, '<code>$1</code>');
+
+      // Convert bullet lists
+      const lines = html.split('\n');
+      let inList = false;
+      const out = [];
+      for (let line of lines) {
+        if (/^\s*[-*]\s+/.test(line)) {
+          if (!inList) { out.push('<ul>'); inList = true; }
+          out.push('<li>' + line.replace(/^\s*[-*]\s+/, '') + '</li>');
+        } else {
+          if (inList) { out.push('</ul>'); inList = false; }
+          if (line.trim() && !line.startsWith('<h') && !line.startsWith('<hr')) {
+            out.push('<p>' + line + '</p>');
+          } else {
+            out.push(line);
+          }
+        }
+      }
+      if (inList) out.push('</ul>');
+      return out.join('\n');
+    }
+
+    // =========================================================================
+    // 4. THEME & TAB NAVIGATION
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      if (!document.getElementById('tab-analytics').classList.contains('hidden')) {
+        renderAnalyticsCharts();
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
+          : 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent';
+      });
+
+      if (tabId === 'analytics') {
+        renderAnalyticsCharts();
+        renderRiskAudit();
+      }
+      if (tabId === 'macro') {
+        calculateGoldEfficiency();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: MORNING BRIEFING & BENCHMARKS
+    // =========================================================================
+    function renderTopMacroStrip() {
+      const brent = macros.find(m => m.name.toLowerCase().includes('brent')) || { value: '$89.70/bbl', change: '-1.16%' };
+      const wti = macros.find(m => m.name.toLowerCase().includes('wti')) || { value: '$82.01/bbl' };
+      const pe = macros.find(m => m.name.toLowerCase().includes('p/e')) || { value: '21.15x', change: 'vs 23.23x 10Y Med' };
+      const gold = macros.find(m => m.name.toLowerCase().includes('gold')) || { value: '₹1,31,010/10g', change: '22K: ₹1,20,090' };
+      const silver = macros.find(m => m.name.toLowerCase().includes('silver')) || { value: '₹1,64,952/kg' };
+      const inr = macros.find(m => m.name.toLowerCase().includes('inr')) || { value: '₹92.54', change: '+10 paise' };
+
+      const cards = [
+        { label: 'Crude Oil (Brent / WTI)', value: brent.value, sub: `WTI: ${wti.value} • ${brent.change}`, icon: 'droplet', color: 'text-emerald-500' },
+        { label: 'Nifty 50 P/E Ratio', value: pe.value, sub: `${pe.change} • Fairly Valued`, icon: 'gauge', color: 'text-sky-500' },
+        { label: 'Bengaluru Gold & Silver', value: gold.value, sub: `${gold.change} • Ag: ${silver.value}`, icon: 'coins', color: 'text-amber-500' },
+        { label: 'USD / INR Exchange', value: inr.value, sub: `${inr.change} • Stable Band`, icon: 'indian-rupee', color: 'text-violet-500' },
+      ];
+
+      document.getElementById('topMacroStrip').innerHTML = cards.map(c => `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${c.label}</span>
+            <i data-lucide="${c.icon}" class="w-4 h-4 ${c.color}"></i>
+          </div>
+          <p class="text-lg font-mono font-bold tracking-tight">${c.value}</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">${c.sub}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderBenchmarks() {
+      const grid = document.getElementById('benchmarkCardsGrid');
+      grid.innerHTML = benchmarks.map((b, idx) => `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-bold">${b.name}</span>
+            <span class="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">${b.change}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Level</label>
+              <input type="text" value="${b.level}" onchange="updateBenchmark(${idx}, 'level', this.value)" class="w-full font-mono font-bold text-sm bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-emerald-500 focus:outline-none py-0.5" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-emerald-500/80 mb-0.5">Support</label>
+              <input type="text" value="${b.support}" onchange="updateBenchmark(${idx}, 'support', this.value)" class="w-full font-mono text-xs bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-emerald-500 focus:outline-none py-0.5" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-rose-500/80 mb-0.5">Resistance</label>
+              <input type="text" value="${b.resistance}" onchange="updateBenchmark(${idx}, 'resistance', this.value)" class="w-full font-mono text-xs bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-emerald-500 focus:outline-none py-0.5" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateBenchmark(idx, field, val) {
+      benchmarks[idx][field] = val.trim();
+      saveState();
+      showToast(`${benchmarks[idx].name} ${field} updated`, 'info');
+    }
+
+    function renderBriefingSection() {
+      const current = briefings.find(b => b.id === activeBriefingId) || briefings[0];
+      if (!current) return;
+
+      document.getElementById('activeBriefingDate').textContent = current.date;
+      document.getElementById('activeBriefingTitle').textContent = current.title;
+      document.getElementById('briefingContent').innerHTML = renderMarkdown(current.markdown);
+
+      const sourcesWrap = document.getElementById('briefingSources');
+      const sourcesList = document.getElementById('briefingSourcesList');
+      if (current.sources && current.sources.length > 0) {
+        sourcesWrap.classList.remove('hidden');
+        sourcesList.innerHTML = current.sources.map(s => `
+          <a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 transition truncate max-w-[240px]">
+            <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+            <span class="truncate">${s.title}</span>
+          </a>
+        `).join('');
+      } else {
+        sourcesWrap.classList.add('hidden');
+      }
+
+      // Render history list
+      document.getElementById('briefingCountBadge').textContent = `${briefings.length} saved`;
+      document.getElementById('briefingHistoryList').innerHTML = briefings.map(b => {
+        const isActive = b.id === current.id;
+        return `
+          <button onclick="selectBriefing('${b.id}')" class="w-full text-left p-3 rounded-xl border transition ${isActive ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'}">
+            <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${b.date}</div>
+            <div class="text-xs font-semibold mt-0.5 line-clamp-2 ${isActive ? 'text-emerald-700 dark:text-emerald-300' : ''}">${b.title}</div>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectBriefing(id) {
+      activeBriefingId = id;
+      renderBriefingSection();
+    }
+
+    // =========================================================================
+    // 6. GEMINI API INTEGRATION (Exponential Backoff + Google Search Grounding)
+    // =========================================================================
+    async function callGeminiAPI(userPrompt, systemPrompt, useSearch = true) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+      };
+      if (useSearch) {
+        payload.tools = [{ google_search: {} }];
+      }
+
+      const delays = [1000, 2000, 4000, 8000, 16000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`API error: ${response.status}`);
+          }
+          const result = await response.json();
+          const candidate = result.candidates?.[0];
+          const text = candidate?.content?.parts?.[0]?.text || '';
+          let sources = [];
+          const gm = candidate?.groundingMetadata;
+          if (gm && gm.groundingAttributions) {
+            sources = gm.groundingAttributions
+              .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+              .filter(s => s.uri && s.title);
+          }
+          return { text, sources };
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    async function generateDailyBriefing() {
+      const btn = document.getElementById('generateBriefingBtn');
+      const loader = document.getElementById('briefingLoader');
+      const content = document.getElementById('briefingContent');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60', 'cursor-not-allowed');
+      loader.classList.remove('hidden');
+      content.classList.add('hidden');
+
+      const totalVal = holdings.reduce((s, h) => s + h.curVal, 0);
+      const portfolioSummary = holdings.map(h =>
+        `${h.instrument} (${h.category}): Qty=${h.qty}, Avg=₹${h.avg}, LTP=₹${h.ltp}, P&L=${h.netChg.toFixed(1)}%, Wt=${((h.curVal / totalVal) * 100).toFixed(1)}%, SL=${h.sl ? '₹' + h.sl : 'None'}${h.notes ? ', Note: ' + h.notes : ''}`
+      ).join('\n');
+
+      const macroSummary = macros.map(m =>
+        `${m.name} (${m.category}): ${m.value} (${m.change}) [Signal: ${m.signal}] — ${m.notes}`
+      ).join('\n');
+
+      const benchSummary = benchmarks.map(b =>
+        `${b.name}: ${b.level} (${b.change}) | Support: ${b.support} | Resistance: ${b.resistance}`
+      ).join('\n');
+
+      const systemPrompt = `You are DalalPulse, an elite NSE retail investment strategist for a Bengaluru-based investor.
+Format your response cleanly using Markdown with exactly these 4 sections:
+### 1. Macro Signal Summary
+### 2. NSE Index Outlook
+### 3. Portfolio-Specific Revised Recommendations
+### 4. Risk Alerts & Action Checklist
+Be concise, quantitative, and actionable (use Buy/Accumulate, Hold, Trail SL, or Watch tags). Highlight Bengaluru Gold ETF cost efficiency if relevant.`;
+
+      const userPrompt = `Generate today's daily morning NSE & portfolio briefing using my live state below:
+
+BENCHMARKS:
+${benchSummary}
+
+ACTIVE MACRO TRACKERS:
+${macroSummary}
+
+CURRENT HOLDINGS (Total Value: ${formatINR(totalVal)}):
+${portfolioSummary}
+
+Provide revised stop-loss guidance, key news/catalysts for my top holdings (especially URBANCO, SYRMA, WAAREEENER, INFY, TCS, EMBASSY), and flag concentration or gold-hedge gaps.`;
+
+      try {
+        const { text, sources } = await callGeminiAPI(userPrompt, systemPrompt, true);
+        const nowStr = new Date().toLocaleString('en-IN', {
+          weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', hour12: true
+        }) + ' IST';
+
+        const newBriefing = {
+          id: 'b_' + Date.now(),
+          date: nowStr,
+          title: `AI Morning Briefing — ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`,
+          markdown: text,
+          sources: sources
+        };
+
+        briefings.unshift(newBriefing);
+        activeBriefingId = newBriefing.id;
+        saveState();
+        renderBriefingSection();
+        showToast('Daily AI Briefing generated & archived!');
+      } catch (err) {
+        showToast('Unable to reach Gemini API. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+        loader.classList.add('hidden');
+        content.classList.remove('hidden');
+      }
+    }
+
+    async function askAiAboutStock(symbol) {
+      const h = holdings.find(x => x.instrument === symbol);
+      if (!h) return;
+
+      const modal = document.getElementById('stockAiModal');
+      document.getElementById('stockAiModalTitle').textContent = `${h.instrument} — AI Deep Dive`;
+      document.getElementById('stockAiModalSub').textContent = `Qty: ${h.qty} | Avg: ${formatINR(h.avg)} | LTP: ${formatINR(h.ltp)} | P&L: ${h.netChg.toFixed(2)}%`;
+      document.getElementById('stockAiModalBody').innerHTML = `
+        <div class="py-10 text-center space-y-2">
+          <i data-lucide="loader-2" class="w-6 h-6 animate-spin text-emerald-500 mx-auto"></i>
+          <p class="text-xs text-slate-500">Analyzing ${h.instrument} technicals, news &amp; trailing stop...</p>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+
+      const systemPrompt = 'You are an NSE equity analyst. Give a crisp, structured 3-section analysis: ### Latest Catalysts & Fundamentals, ### Technical & Trailing SL Plan, and ### Verdict (Hold / Accumulate / Trail SL / Trim). Keep it under 220 words.';
+      const userPrompt = `Analyze NSE ticker ${h.instrument} (${h.category}) for my retail portfolio. My position: Qty ${h.qty}, Avg Cost ₹${h.avg}, Current LTP ₹${h.ltp}, Unrealized P&L ${formatINR(h.pnl)} (${h.netChg.toFixed(2)}%), Current Trailing SL: ${h.sl ? '₹' + h.sl : 'None'}, Notes: ${h.notes || 'None'}.`;
+
+      try {
+        const { text } = await callGeminiAPI(userPrompt, systemPrompt, true);
+        document.getElementById('stockAiModalBody').innerHTML = renderMarkdown(text);
+      } catch (err) {
+        document.getElementById('stockAiModalBody').innerHTML = `<p class="text-rose-500 text-xs">Failed to fetch AI analysis. Please retry in a moment.</p>`;
+      }
+    }
+
+    function closeStockAiModal() {
+      const modal = document.getElementById('stockAiModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 7. TAB 2: PORTFOLIO, KPIs, TABLE & ZERODHA CSV PARSER
+    // =========================================================================
+    function renderPortfolioKPIs() {
+      const totalInvested = holdings.reduce((s, h) => s + h.invested, 0);
+      const totalCur = holdings.reduce((s, h) => s + h.curVal, 0);
+      const totalPnl = totalCur - totalInvested;
+      const totalPct = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
+      const dayPnl = holdings.reduce((s, h) => s + (h.curVal * (h.dayChg / 100)), 0);
+      const dayPct = totalCur > 0 ? (dayPnl / totalCur) * 100 : 0;
+
+      // Update header badge
+      document.getElementById('headerPortfolioVal').textContent = formatINR(totalCur);
+      const hPnlEl = document.getElementById('headerPortfolioPnl');
+      hPnlEl.textContent = `(${totalPct >= 0 ? '+' : ''}${totalPct.toFixed(2)}%)`;
+      hPnlEl.className = `font-mono ${totalPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+
+      const kpis = [
+        { label: 'Total Invested', value: formatINR(totalInvested), sub: `${holdings.length} instruments`, color: '' },
+        { label: 'Current Value', value: formatINR(totalCur), sub: 'Live demat valuation', color: '' },
+        {
+          label: 'Overall P&L',
+          value: (totalPnl >= 0 ? '+' : '') + formatINR(totalPnl),
+          sub: `${totalPct >= 0 ? '+' : ''}${totalPct.toFixed(2)}% net return`,
+          color: totalPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+        },
+        {
+          label: 'Estimated Day P&L',
+          value: (dayPnl >= 0 ? '+' : '') + formatINR(dayPnl),
+          sub: `${dayPct >= 0 ? '+' : ''}${dayPct.toFixed(2)}% today`,
+          color: dayPnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+        }
+      ];
+
+      document.getElementById('portfolioKpiGrid').innerHTML = kpis.map(k => `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${k.label}</p>
+          <p class="text-lg sm:text-xl font-mono font-bold mt-1 ${k.color}">${k.value}</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${k.sub}</p>
+        </div>
+      `).join('');
+    }
+
+    function getSLStatus(h) {
+      if (!h.sl || h.sl <= 0) {
+        return { label: 'None', cls: 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' };
+      }
+      if (h.ltp <= h.sl) {
+        return { label: 'Breached', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30' };
+      }
+      const bufferPct = ((h.ltp - h.sl) / h.ltp) * 100;
+      if (bufferPct <= 5) {
+        return { label: 'Watch', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30' };
+      }
+      return { label: 'Safe', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30' };
+    }
+
+    function renderHoldingsTable() {
+      const search = (document.getElementById('holdingsSearch')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter')?.value || 'ALL';
+      const sortVal = document.getElementById('sortHoldings')?.value || 'curVal-desc';
+      const [sortField, sortDir] = sortVal.split('-');
+
+      let filtered = holdings.filter(h => {
+        const matchSearch = h.instrument.toLowerCase().includes(search) || (h.notes && h.notes.toLowerCase().includes(search));
+        const matchCat = cat === 'ALL' || h.category === cat;
+        return matchSearch && matchCat;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortField === 'instrument') {
+          return sortDir === 'asc' ? a.instrument.localeCompare(b.instrument) : b.instrument.localeCompare(a.instrument);
+        }
+        return sortDir === 'asc' ? a[sortField] - b[sortField] : b[sortField] - a[sortField];
+      });
+
+      const tbody = document.getElementById('holdingsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500 text-xs">No holdings match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(h => {
+        const slStatus = getSLStatus(h);
+        const pnlColor = h.pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4">
+              <div class="font-bold font-mono text-xs sm:text-sm">${h.instrument}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">${h.category}${h.notes ? ' • ' + h.notes : ''}</div>
+            </td>
+            <td class="py-3 px-3 text-right font-mono">${h.qty}</td>
+            <td class="py-3 px-3 text-right font-mono text-slate-600 dark:text-slate-400">${formatINR(h.avg)}</td>
+            <td class="py-3 px-3 text-right">
+              <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}', 'ltp', this.value)" class="w-24 text-right font-mono font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-xs" />
+            </td>
+            <td class="py-3 px-3 text-right font-mono font-semibold">${formatINR(h.curVal)}</td>
+            <td class="py-3 px-3 text-right font-mono ${pnlColor}">
+              <div class="font-semibold">${h.pnl >= 0 ? '+' : ''}${formatINR(h.pnl)}</div>
+              <div class="text-[11px]">${h.netChg >= 0 ? '+' : ''}${h.netChg.toFixed(2)}%</div>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <input type="number" step="0.5" value="${h.sl || ''}" placeholder="Set SL" onchange="updateHoldingField('${h.instrument}', 'sl', this.value)" class="w-20 text-right font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/50 text-xs" />
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${slStatus.cls}">${slStatus.label}</span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="askAiAboutStock('${h.instrument}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition">
+                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                Ask AI
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function updateHoldingField(symbol, field, rawVal) {
+      const h = holdings.find(x => x.instrument === symbol);
+      if (!h) return;
+
+      if (field === 'ltp') {
+        const val = parseFloat(rawVal);
+        if (isNaN(val) || val < 0) return;
+        h.ltp = val;
+        h.curVal = +(h.qty * h.ltp).toFixed(2);
+        h.pnl = +(h.curVal - h.invested).toFixed(2);
+        h.netChg = h.invested > 0 ? +((h.pnl / h.invested) * 100).toFixed(2) : 0;
+      } else if (field === 'sl') {
+        const val = parseFloat(rawVal);
+        h.sl = isNaN(val) || val <= 0 ? null : val;
+      }
+
+      saveState();
+      renderPortfolioKPIs();
+      renderHoldingsTable();
+      showToast(`${symbol} ${field.toUpperCase()} updated`, 'info');
+    }
+
+    function autoCategorize(ticker) {
+      const t = ticker.toUpperCase();
+      if (t.includes('GOLD') || t.includes('SILVER')) return 'Gold ETFs';
+      if (t.includes('BEES') || t.includes('IETF') || t.includes('ETF')) return 'Index & Sector ETFs';
+      if (t.includes('EMBASSY') || t.includes('MINDSPACE') || t.includes('BROOKFIELD') || t.includes('REIT')) return 'REITs';
+      return 'Direct Equities';
+    }
+
+    function parseZerodhaCSV(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) throw new Error('CSV appears empty.');
+
+      const parsed = [];
+      for (let i = 1; i < lines.length; i++) {
+        // Split CSV respecting quotes
+        const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)|(?<=,)(?=,|$)/g)
+          || lines[i].split(',');
+        const clean = cols.map(c => c.replace(/^"|"$/g, '').trim());
+        const instrument = clean[0];
+        if (!instrument) continue;
+
+        const qty = parseFloat(clean[1]) || 0;
+        const avg = parseFloat(clean[2]) || 0;
+        const ltp = parseFloat(clean[3]) || 0;
+        const invested = parseFloat(clean[4]) || +(qty * avg).toFixed(2);
+        const curVal = parseFloat(clean[5]) || +(qty * ltp).toFixed(2);
+        const pnl = parseFloat(clean[6]) || +(curVal - invested).toFixed(2);
+        const netChg = parseFloat(clean[7]) || (invested > 0 ? +((pnl / invested) * 100).toFixed(2) : 0);
+        const dayChg = parseFloat(clean[8]) || 0;
+
+        // Preserve existing SL & notes if ticker already exists
+        const existing = holdings.find(h => h.instrument.toUpperCase() === instrument.toUpperCase());
+        parsed.push({
+          instrument: instrument.toUpperCase(),
+          qty, avg, ltp, invested, curVal, pnl, netChg, dayChg,
+          category: existing ? existing.category : autoCategorize(instrument),
+          sl: existing ? existing.sl : null,
+          notes: existing ? existing.notes : '',
+        });
+      }
+      return parsed;
+    }
+
+    function handleCSVFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const oldMap = new Map(holdings.map(h => [h.instrument, h]));
+          const oldPnl = holdings.reduce((s, h) => s + h.pnl, 0);
+
+          const newHoldings = parseZerodhaCSV(e.target.result);
+          if (newHoldings.length === 0) throw new Error('No valid rows found.');
+
+          // Calculate Diff
+          const added = [];
+          const qtyChanged = [];
+          const newSet = new Set();
+          newHoldings.forEach(nh => {
+            newSet.add(nh.instrument);
+            const prev = oldMap.get(nh.instrument);
+            if (!prev) added.push(nh.instrument);
+            else if (prev.qty !== nh.qty) qtyChanged.push(`${nh.instrument} (${prev.qty} → ${nh.qty})`);
+          });
+          const removed = holdings.filter(h => !newSet.has(h.instrument)).map(h => h.instrument);
+          const newPnl = newHoldings.reduce((s, h) => s + h.pnl, 0);
+          const pnlDelta = newPnl - oldPnl;
+
+          holdings = newHoldings;
+          saveState();
+          renderPortfolioKPIs();
+          renderHoldingsTable();
+
+          // Show Diff Banner
+          const banner = document.getElementById('csvDiffBanner');
+          document.getElementById('csvDiffDetails').innerHTML = `
+            <div><strong>Synced ${holdings.length} holdings</strong> • P&amp;L Delta: <span class="font-mono font-semibold ${pnlDelta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${pnlDelta >= 0 ? '+' : ''}${formatINR(pnlDelta)}</span></div>
+            <div>New Tickers: <span class="font-mono">${added.length ? added.join(', ') : 'None'}</span> • Removed: <span class="font-mono">${removed.length ? removed.join(', ') : 'None'}</span></div>
+            <div>Qty Changes: <span class="font-mono">${qtyChanged.length ? qtyChanged.join(', ') : 'None'}</span> • Trailing SLs preserved!</div>
+          `;
+          banner.classList.remove('hidden');
+          showToast(`Synced ${holdings.length} holdings from CSV!`);
+        } catch (err) {
+          showToast('CSV Parse Error: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadUpdatedCSV() {
+      const header = 'Instrument,Qty.,Avg. cost,LTP,Invested,Cur. val,P&L,Net chg.,Day chg.\n';
+      const rows = holdings.map(h =>
+        `"${h.instrument}",${h.qty},${h.avg.toFixed(2)},${h.ltp.toFixed(2)},${h.invested.toFixed(2)},${h.curVal.toFixed(2)},${h.pnl.toFixed(2)},${h.netChg.toFixed(2)},${h.dayChg.toFixed(2)}`
+      ).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dalalpulse_holdings_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Updated CSV downloaded!');
+    }
+
+    function resetToSampleHoldings() {
+      holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
+      saveState();
+      renderPortfolioKPIs();
+      renderHoldingsTable();
+      document.getElementById('csvDiffBanner').classList.add('hidden');
+      showToast('Restored default 18 Zerodha holdings', 'info');
+    }
+
+    // =========================================================================
+    // 8. TAB 3: MACRO TRACKERS & GOLD CALCULATOR
+    // =========================================================================
+    function renderMacroTrackers() {
+      const grid = document.getElementById('macroTrackersGrid');
+      grid.innerHTML = macros.map(m => {
+        const sigCls = m.signal === 'Bullish'
+          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+          : m.signal === 'Bearish'
+          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25'
+          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25';
+
+        return `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${m.category}</span>
+                  <h4 class="text-sm font-bold mt-0.5">${m.name}</h4>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${sigCls}">${m.signal}</span>
+              </div>
+              <div class="mt-2.5 flex items-baseline gap-2">
+                <span class="text-lg font-mono font-bold">${m.value}</span>
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${m.change}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">${m.notes || ''}</p>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button onclick="openMacroModal('${m.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Edit">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteMacroTracker('${m.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Delete">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openMacroModal(editId = null) {
+      const modal = document.getElementById('macroModal');
+      document.getElementById('macroForm').reset();
+      document.getElementById('macroEditId').value = editId || '';
+      document.getElementById('macroModalTitle').textContent = editId ? 'Edit Macro Tracker' : 'Add Macro Factor / Tracker';
+
+      if (editId) {
+        const m = macros.find(x => x.id === editId);
+        if (m) {
+          document.getElementById('macroName').value = m.name;
+          document.getElementById('macroCategory').value = m.category;
+          document.getElementById('macroSignal').value = m.signal;
+          document.getElementById('macroValue').value = m.value;
+          document.getElementById('macroChange').value = m.change;
+          document.getElementById('macroNotes').value = m.notes;
+        }
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMacroModal() {
+      const modal = document.getElementById('macroModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveMacroTracker(e) {
+      e.preventDefault();
+      const editId = document.getElementById('macroEditId').value;
+      const obj = {
+        id: editId || 'm_' + Date.now(),
+        name: document.getElementById('macroName').value.trim(),
+        category: document.getElementById('macroCategory').value,
+        signal: document.getElementById('macroSignal').value,
+        value: document.getElementById('macroValue').value.trim(),
+        change: document.getElementById('macroChange').value.trim(),
+        notes: document.getElementById('macroNotes').value.trim(),
+      };
+
+      if (editId) {
+        const idx = macros.findIndex(m => m.id === editId);
+        if (idx !== -1) macros[idx] = obj;
+      } else {
+        macros.push(obj);
+      }
+
+      saveState();
+      renderMacroTrackers();
+      renderTopMacroStrip();
+      closeMacroModal();
+      showToast(editId ? 'Macro tracker updated' : 'New macro tracker added!');
+    }
+
+    function deleteMacroTracker(id) {
+      macros = macros.filter(m => m.id !== id);
+      saveState();
+      renderMacroTrackers();
+      renderTopMacroStrip();
+      showToast('Macro tracker removed', 'info');
+    }
+
+    // Bengaluru Gold Calculator
+    function setGoldCalcMode(mode) {
+      goldCalcMode = mode;
+      const btnG = document.getElementById('goldModeGrams');
+      const btnI = document.getElementById('goldModeInr');
+      const input = document.getElementById('goldCalcInput');
+      const label = document.getElementById('goldInputLabel');
+
+      if (mode === 'grams') {
+        btnG.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 shadow-sm transition';
+        btnI.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        label.textContent = 'Gold Weight (grams)';
+        input.value = 10;
+        input.step = 0.5;
+      } else {
+        btnI.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 shadow-sm transition';
+        btnG.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        label.textContent = 'Target Bullion Allocation (₹)';
+        input.value = 100000;
+        input.step = 5000;
+      }
+      calculateGoldEfficiency();
+    }
+
+    function calculateGoldEfficiency() {
+      const spotPerGram = 13101; // ₹1,31,010 per 10g Bengaluru 24K
+      const val = parseFloat(document.getElementById('goldCalcInput').value) || 0;
+      const makingPct = parseFloat(document.getElementById('makingPctSlider').value) || 15;
+      document.getElementById('makingPctLabel').textContent = `${makingPct}%`;
+
+      const baseAmount = goldCalcMode === 'grams' ? val * spotPerGram : val;
+      const makingCost = baseAmount * (makingPct / 100);
+      const gstCost = (baseAmount + makingCost) * 0.03;
+      const physTotal = baseAmount + makingCost + gstCost;
+
+      const etfFriction = baseAmount * 0.005; // ~0.5% expense ratio + brokerage
+      const etfTotal = baseAmount + etfFriction;
+      const savings = physTotal - etfTotal;
+
+      document.getElementById('physBase').textContent = formatINR(baseAmount, 0);
+      document.getElementById('physMaking').textContent = formatINR(makingCost, 0);
+      document.getElementById('physGst').textContent = formatINR(gstCost, 0);
+      document.getElementById('physTotalCost').textContent = formatINR(physTotal, 0);
+
+      document.getElementById('etfBase').textContent = formatINR(baseAmount, 0);
+      document.getElementById('etfFriction').textContent = formatINR(etfFriction, 0);
+      document.getElementById('etfTotalCost').textContent = formatINR(etfTotal, 0);
+      document.getElementById('goldSavings').textContent = formatINR(savings, 0);
+    }
+
+    // =========================================================================
+    // 9. TAB 4: ANALYTICS CHARTS & AUTOMATED RISK RADAR
+    // =========================================================================
+    function renderAnalyticsCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.08)';
+
+      // 1. Asset Allocation Donut
+      const catTotals = { 'Direct Equities': 0, 'Index & Sector ETFs': 0, 'REITs': 0, 'Gold ETFs': 0 };
+      holdings.forEach(h => {
+        catTotals[h.category] = (catTotals[h.category] || 0) + h.curVal;
+      });
+
+      if (allocationChartInstance) allocationChartInstance.destroy();
+      allocationChartInstance = new Chart(document.getElementById('allocationChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catTotals),
+          datasets: [{
+            data: Object.values(catTotals),
+            backgroundColor: ['#10b981', '#0ea5e9', '#8b5cf6', '#f59e0b'],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, font: { size: 11, family: 'Inter' }, padding: 14 } }
+          }
+        }
+      });
+
+      // 2. Top Winners & Losers Horizontal Bar
+      const sortedByPnl = [...holdings].sort((a, b) => b.pnl - a.pnl);
+      const topWinners = sortedByPnl.slice(0, 5);
+      const topLosers = sortedByPnl.slice(-5).reverse();
+      const combined = [...topWinners, ...topLosers.filter(l => !topWinners.includes(l))];
+
+      if (pnlBarChartInstance) pnlBarChartInstance.destroy();
+      pnlBarChartInstance = new Chart(document.getElementById('pnlBarChart'), {
+        type: 'bar',
+        data: {
+          labels: combined.map(h => h.instrument),
+          datasets: [{
+            label: 'Unrealized P&L (₹)',
+            data: combined.map(h => h.pnl),
+            backgroundColor: combined.map(h => h.pnl >= 0 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.85)'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10, family: 'JetBrains Mono' } } },
+            y: { grid: { display: false }, ticks: { color: textColor, font: { size: 11, family: 'JetBrains Mono' } } }
+          }
+        }
+      });
+    }
+
+    function renderRiskAudit() {
+      const totalVal = holdings.reduce((s, h) => s + h.curVal, 0) || 1;
+
+      // (a) Concentration Risk (Top 2 Direct Equities)
+      const directEq = holdings.filter(h => h.category === 'Direct Equities').sort((a, b) => b.curVal - a.curVal);
+      const top2 = directEq.slice(0, 2);
+      const top2Pct = ((top2.reduce((s, h) => s + h.curVal, 0)) / totalVal) * 100;
+
+      // (b) IT Sector Exposure
+      const itTickers = ['INFY', 'TCS', 'ITBEES', 'WIPRO', 'HCLTECH', 'TECHM'];
+      const itHoldings = holdings.filter(h => itTickers.includes(h.instrument));
+      const itVal = itHoldings.reduce((s, h) => s + h.curVal, 0);
+      const itPct = (itVal / totalVal) * 100;
+
+      // (c) Tail Positions (1-2 shares)
+      const tailPositions = holdings.filter(h => h.qty <= 2);
+
+      // (d) Gold Hedge Gap
+      const goldVal = holdings.filter(h => h.category === 'Gold ETFs').reduce((s, h) => s + h.curVal, 0);
+      const goldPct = (goldVal / totalVal) * 100;
+      const gap10 = Math.max(0, (totalVal * 0.10) - goldVal);
+      const gap15 = Math.max(0, (totalVal * 0.15) - goldVal);
+
+      document.getElementById('riskAuditGrid').innerHTML = `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-amber-500/30 p-5 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i> Concentration Risk Alert
+            </span>
+            <span class="font-mono text-sm font-bold">${top2Pct.toFixed(1)}%</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Your top 2 direct stocks (<strong>${top2.map(x => x.instrument).join(' + ')}</strong>) account for <strong>${top2Pct.toFixed(1)}%</strong> of total portfolio value. Enforce trailing stops strictly on both positions.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-sky-500/30 p-5 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-4 h-4"></i> IT Sector Exposure
+            </span>
+            <span class="font-mono text-sm font-bold">${itPct.toFixed(1)}%</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Combined IT allocation (<strong>${itHoldings.map(x => x.instrument).join(', ')}</strong>) is <strong>${formatINR(itVal)}</strong> (${itPct.toFixed(1)}%). Avoid adding fresh IT capital until US enterprise spend stabilizes post-Fed hike.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="scissors" class="w-4 h-4 text-slate-400"></i> Tail-Position Audit (1–2 Shares)
+            </span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${tailPositions.length} tickers</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Starter positions: <span class="font-mono">${tailPositions.map(x => x.instrument).join(', ')}</span>. Consider consolidating high-conviction winners or pruning tiny allocations to reduce tracking noise.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/30 p-5 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Gold ETF Hedge Gap
+            </span>
+            <span class="font-mono text-sm font-bold">${goldPct.toFixed(1)}% held</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            To reach your target <strong>10%–15% non-correlated Gold ETF hedge</strong>, deploy <strong class="font-mono text-emerald-600 dark:text-emerald-400">${formatINR(gap10, 0)}</strong> (for 10%) to <strong class="font-mono text-emerald-600 dark:text-emerald-400">${formatINR(gap15, 0)}</strong> (for 15%) into liquid Gold BeES.
+          </p>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10. CONFIRMATION MODAL & BOOTSTRAP
+    // =========================================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    // Wire CSV Dropzone & Input
+    const dropZone = document.getElementById('csvDropZone');
+    const fileInput = document.getElementById('csvFileInput');
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleCSVFile(e.target.files[0]);
+      e.target.value = '';
+    });
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-emerald-500', 'bg-emerald-500/5');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-emerald-500', 'bg-emerald-500/5');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-emerald-500', 'bg-emerald-500/5');
+      if (e.dataTransfer.files[0]) handleCSVFile(e.dataTransfer.files[0]);
+    });
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderTopMacroStrip();
+      renderBenchmarks();
+      renderBriefingSection();
+      renderPortfolioKPIs();
+      renderHoldingsTable();
+      renderMacroTrackers();
+      calculateGoldEfficiency();
+      switchTab('briefing');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
