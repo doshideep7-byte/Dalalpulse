@@ -1,4 +1,5 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,110 +11,213 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M96 320l88-88 64 56 104-128 64 48' fill='none' stroke='%2310b981' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='416' cy='208' r='22' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M96 320l88-88 64 56 104-128 64 48' fill='none' stroke='%2310b981' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='416' cy='208' r='22' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <title>DalalPulse — NSE &amp; Macro Intelligence Terminal</title>
-<!-- ... existing code ... -->
-  <style>
-    /* Subtle custom scrollbar for terminal polish */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Safe-area support for notched iOS/Android devices */
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js & Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
     .safe-top { padding-top: env(safe-area-inset-top); }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
 
-    /* Smooth tab fade-in */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .tab-animate { animation: fadeSlideUp 0.2s ease-out; }
+    .tab-animate { animation: fadeSlideUp 0.18s ease-out; }
 
-    /* Prose styling for AI Markdown Briefings */
-<!-- ... existing code ... -->
-  <!-- ================= HEADER & NAVIGATION ================= -->
-  <header class="sticky top-0 z-40 safe-top backdrop-blur-md bg-white/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800">
+    /* Clean Markdown formatting for AI briefings */
+    .ai-prose h2, .ai-prose h3 {
+      font-weight: 700;
+      color: #34d399;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+    .ai-prose p { margin-bottom: 0.6rem; line-height: 1.6; color: #cbd5e1; }
+    .ai-prose ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.75rem; color: #cbd5e1; }
+    .ai-prose li { margin-bottom: 0.3rem; line-height: 1.55; }
+    .ai-prose strong { color: #f8fafc; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 safe-top bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-14 md:h-16 gap-2 sm:gap-3">
+      <div class="flex items-center justify-between h-14 md:h-16 gap-3">
         <!-- Brand -->
-        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
             <i data-lucide="activity" class="w-5 h-5 text-white"></i>
           </div>
           <div class="truncate">
             <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">DalalPulse</h1>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">NSE Terminal</span>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">DalalPulse</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">NSE Terminal</span>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Bengaluru Retail &amp; Macro Intelligence</p>
+            <p class="text-[11px] text-slate-400 truncate">Bengaluru Retail &amp; Macro Intelligence</p>
           </div>
         </div>
 
-        <!-- Right Controls -->
+        <!-- Right Status & Install Button -->
         <div class="flex items-center gap-2 shrink-0">
-          <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+          <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span class="text-slate-500 dark:text-slate-400">Portfolio:</span>
-            <span id="headerPortfolioVal" class="font-mono font-semibold">₹94,602.35</span>
-            <span id="headerPortfolioPnl" class="font-mono text-emerald-600 dark:text-emerald-400">(+1.07%)</span>
+            <span class="text-slate-400">Portfolio:</span>
+            <span id="headerPortfolioVal" class="font-mono font-semibold text-white">₹94,602.35</span>
+            <span id="headerPortfolioPnl" class="font-mono text-emerald-400">(+1.07%)</span>
           </div>
 
-          <button onclick="openInstallModal()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/25 transition active:scale-95" title="Install DalalPulse App">
+          <button onclick="openInstallModal()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition active:scale-95">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
             <span>Install App</span>
-          </button>
-
-          <button id="themeToggleBtn" onclick="toggleTheme()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition" title="Toggle Light/Dark Mode">
-            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-            <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
           </button>
         </div>
       </div>
 
-      <!-- Desktop 4-Tab Navigation Bar (Hidden on Mobile <768px) -->
-      <nav class="hidden md:flex items-center gap-1 pb-2" aria-label="Desktop Tabs">
-        <button onclick="switchTab('briefing')" data-tab="briefing" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition">
+      <!-- Desktop 4-Tab Navigation Bar (>=768px) -->
+      <nav class="hidden md:flex items-center gap-1.5 pb-2.5" aria-label="Desktop Navigation">
+        <button onclick="switchTab('briefing')" data-tab="briefing" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Morning Briefing</span>
+          <span>Briefing</span>
         </button>
-        <button onclick="switchTab('portfolio')" data-tab="portfolio" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition">
+        <button onclick="switchTab('portfolio')" data-tab="portfolio" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
           <i data-lucide="briefcase" class="w-4 h-4"></i>
           <span>Portfolio &amp; CSV Sync</span>
         </button>
-        <button onclick="switchTab('macro')" data-tab="macro" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition">
+        <button onclick="switchTab('macro')" data-tab="macro" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
           <i data-lucide="globe" class="w-4 h-4"></i>
           <span>Macro &amp; Trackers</span>
         </button>
-        <button onclick="switchTab('analytics')" data-tab="analytics" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition">
+        <button onclick="switchTab('analytics')" data-tab="analytics" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition">
           <i data-lucide="shield-alert" class="w-4 h-4"></i>
-          <span>Analytics &amp; Risk Radar</span>
+          <span>Risk &amp; Analytics</span>
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- ================= MAIN CONTENT ================= -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 md:pb-8 space-y-6">
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 md:pb-10 space-y-6">
 
-    <!-- ==================== TAB 1: MORNING BRIEFING ==================== -->
+    <!-- ==================== TAB 1: BRIEFING (AI COMMAND CENTER) ==================== -->
     <section id="tab-briefing" class="tab-panel space-y-5">
 
-      <!-- Top 4-Metric Macro Strip (2x2 on Mobile, 4-col on Desktop) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="topMacroStrip">
-        <!-- Rendered dynamically from Macro Trackers -->
+      <!-- 4-Metric Macro Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="topMacroStrip"></div>
+
+      <!-- Inline-Editable NSE Index Cards -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">NSE Benchmarks (Tap Values to Edit)</h2>
+          <span class="text-[11px] font-mono text-slate-500">Thu, Dec 10, 2026</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="benchmarksGrid"></div>
       </div>
-<!-- ... existing code ... -->
-      <!-- Holdings Table Controls, Mobile Cards & Desktop Table -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+
+      <!-- AI Morning Briefing Card -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+              <h2 class="text-base font-bold text-white">AI Morning Briefing Command Center</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Synthesizes your 18 holdings, trailing stops, index levels &amp; all active macro trackers.</p>
+          </div>
+
+          <button id="generateBriefingBtn" onclick="generateDailyBriefing()" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition active:scale-95 shrink-0">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Generate Daily AI Briefing</span>
+          </button>
+        </div>
+
+        <!-- Briefing History Selector -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="briefingHistoryPills"></div>
+          <span id="briefingTimestamp" class="text-[11px] font-mono text-slate-400"></span>
+        </div>
+
+        <!-- Briefing Output -->
+        <div id="briefingContent" class="ai-prose text-xs sm:text-sm bg-slate-950/60 border border-slate-800/80 rounded-xl p-4 sm:p-5 min-h-[180px]"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PORTFOLIO & CSV SYNC ==================== -->
+    <section id="tab-portfolio" class="tab-panel hidden space-y-5">
+
+      <!-- Portfolio Summary KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="portfolioKpis"></div>
+
+      <!-- Zerodha holdings.csv Uploader -->
+      <div id="csvDropZone" class="rounded-2xl bg-slate-900 border-2 border-dashed border-slate-700 hover:border-emerald-500/60 p-4 sm:p-5 transition text-center space-y-2.5">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Sync Zerodha <code class="font-mono text-emerald-400">holdings.csv</code></h3>
+              <p class="text-xs text-slate-400">Drag &amp; drop or upload your daily CSV. Preserves existing trailing stop-losses automatically.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <label class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer border border-slate-700 transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+              <span>Upload CSV</span>
+              <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleCsvFile(this.files[0])" />
+            </label>
+            <button onclick="resetDefaultHoldings()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-medium border border-slate-800 transition" title="Restore Default 18 Holdings">
+              Reset
+            </button>
+          </div>
+        </div>
+        <!-- Diff Summary Banner -->
+        <div id="csvDiffBanner" class="hidden text-left text-xs px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300"></div>
+      </div>
+
+      <!-- Search, Sort & Category Filter Pills -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-lg">
+        <div class="p-4 border-b border-slate-800 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="relative flex-1 max-w-sm">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="holdingsSearch" oninput="renderHoldingsTable()" placeholder="Search ticker (e.g. URBANCO, SYRMA)..." class="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+              <input type="text" id="holdingsSearch" oninput="renderHoldings()" placeholder="Search ticker (URBANCO, SYRMA, INFY)..." class="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-950 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
             </div>
-            <select id="sortHoldings" onchange="renderHoldingsTable()" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+            <select id="sortHoldings" onchange="renderHoldings()" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium bg-slate-950 border border-slate-800 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
               <option value="curVal-desc">Sort: Value (High → Low)</option>
               <option value="pnl-desc">Sort: P&amp;L (High → Low)</option>
               <option value="pnl-asc">Sort: P&amp;L (Low → High)</option>
@@ -122,27 +226,118 @@
             </select>
           </div>
 
-          <!-- Touch-Friendly Category Filter Pills -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryFilterPills">
-            <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">All</button>
-            <button onclick="setCategoryFilter('Direct Equities')" data-cat="Direct Equities" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Direct Equities</button>
-            <button onclick="setCategoryFilter('Index & Sector ETFs')" data-cat="Index & Sector ETFs" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">ETFs</button>
-            <button onclick="setCategoryFilter('REITs')" data-cat="REITs" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">REITs</button>
-            <button onclick="setCategoryFilter('Gold ETFs')" data-cat="Gold ETFs" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Gold ETFs</button>
+          <!-- Category Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">All (18)</button>
+            <button onclick="setCategoryFilter('Direct Equity')" data-cat="Direct Equity" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Direct Equity</button>
+            <button onclick="setCategoryFilter('ETF')" data-cat="ETF" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">ETF</button>
+            <button onclick="setCategoryFilter('REIT')" data-cat="REIT" class="cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">REIT</button>
           </div>
         </div>
 
         <!-- Mobile Vertical Stock Cards (<768px) -->
-        <div id="holdingsMobileCards" class="md:hidden divide-y divide-slate-200 dark:divide-slate-800">
-          <!-- Populated via JS -->
-        </div>
+        <div id="holdingsMobileCards" class="md:hidden divide-y divide-slate-800"></div>
 
         <!-- Desktop Data Table (>=768px) -->
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-<!-- ... existing code ... -->
-  <!-- ================= NATIVE MOBILE BOTTOM NAVIGATION BAR (<768px) ================= -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 safe-bottom bg-white/95 dark:bg-slate-950/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800" aria-label="Mobile Navigation">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-950/70 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                <th class="py-3 px-4">Ticker / Cat</th>
+                <th class="py-3 px-3 text-right">Qty</th>
+                <th class="py-3 px-3 text-right">Avg Cost</th>
+                <th class="py-3 px-3 text-right">LTP (Editable)</th>
+                <th class="py-3 px-3 text-right">Cur. Value</th>
+                <th class="py-3 px-3 text-right">P&amp;L (%)</th>
+                <th class="py-3 px-3 text-right">Trailing Stop</th>
+                <th class="py-3 px-4 text-center">AI Brief</th>
+              </tr>
+            </thead>
+            <tbody id="holdingsTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MACRO & TRACKERS ==================== -->
+    <section id="tab-macro" class="tab-panel hidden space-y-5">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Macroeconomic &amp; Market Trackers</h2>
+          <p class="text-xs text-slate-400">Edit any value inline or add custom indicators. All trackers feed directly into your AI Morning Briefing.</p>
+        </div>
+        <button onclick="openMacroModal()" class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition active:scale-95 shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>+ Add Macro Factor / Tracker</span>
+        </button>
+      </div>
+
+      <!-- 10+ Editable Macro Tracker Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="macroTrackersGrid"></div>
+
+      <!-- Bengaluru Physical Gold vs. Gold ETF Cost-Efficiency Calculator -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="coins" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Bengaluru Physical Gold vs. Gold ETF Cost-Efficiency Calculator</h3>
+            <p class="text-xs text-slate-400">Compare 3% GST + making/wastage friction against low-cost Gold ETFs (e.g., Gold BeES).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">24K Spot Rate (₹ / 10g)</label>
+            <input type="number" id="calcSpotRate" value="131010" oninput="calculateGoldEfficiency()" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Quantity (Grams)</label>
+            <input type="number" id="calcGrams" value="10" min="1" oninput="calculateGoldEfficiency()" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Making + Wastage (%)</label>
+            <input type="number" id="calcMakingPct" value="15" min="0" max="35" oninput="calculateGoldEfficiency()" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1" id="goldCalcResults"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RISK & ANALYTICS ==================== -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-5">
+
+      <!-- Automated Risk Audit Cards -->
+      <div>
+        <h2 class="text-base font-bold text-white mb-3">Automated Portfolio Risk Radar</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="riskAuditGrid"></div>
+      </div>
+
+      <!-- Chart.js Visualizations -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Asset Allocation (ETFs vs. Direct Equities vs. REITs)</h3>
+          <div class="relative h-64 w-full">
+            <canvas id="allocationChart"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Top Winners &amp; Losers by Unrealized P&amp;L (₹)</h3>
+          <div class="relative h-64 w-full">
+            <canvas id="pnlChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION (<768px) ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 safe-bottom bg-slate-950/95 backdrop-blur-lg border-t border-slate-800" aria-label="Mobile Navigation">
     <div class="grid grid-cols-4 h-16 px-2">
       <button onclick="switchTab('briefing')" data-mob-tab="briefing" class="mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] transition">
         <span class="mob-pill px-3.5 py-1 rounded-full transition"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
@@ -163,247 +358,534 @@
     </div>
   </nav>
 
-  <!-- ================= MODALS & TOAST ================= -->
+  <!-- ==================== MODALS (BOTTOM-SHEET ON MOBILE) ==================== -->
 
-  <!-- Modal: Add / Edit Macro Tracker (Bottom-Sheet on Mobile) -->
-  <div id="macroModal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4">
-    <div class="w-full max-w-md rounded-t-3xl md:rounded-2xl bg-white dark:bg-slate-900 border-t md:border border-slate-200 dark:border-slate-800 p-5 sm:p-6 pb-8 md:pb-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto md:hidden"></div>
-      <div class="flex items-center justify-between">
-<!-- ... existing code ... -->
-  <!-- Modal: Ask AI Single-Stock Analysis (Bottom-Sheet on Mobile) -->
-  <div id="stockAiModal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4">
-    <div class="w-full max-w-lg rounded-t-3xl md:rounded-2xl bg-white dark:bg-slate-900 border-t md:border border-slate-200 dark:border-slate-800 p-5 sm:p-6 pb-8 md:pb-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto md:hidden shrink-0"></div>
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-<!-- ... existing code ... -->
-  <!-- Modal: Install App Guide (Bottom-Sheet on Mobile) -->
-  <div id="installModal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4">
-    <div class="w-full max-w-md rounded-t-3xl md:rounded-2xl bg-white dark:bg-slate-900 border-t md:border border-slate-200 dark:border-slate-800 p-5 sm:p-6 pb-8 md:pb-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto md:hidden"></div>
-      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+  <!-- Modal: Add Custom Macro Tracker -->
+  <div id="macroModal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/80 backdrop-blur-sm sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl md:rounded-2xl bg-slate-900 border-t md:border border-slate-800 p-5 pb-8 md:pb-5 shadow-2xl space-y-4">
+      <div class="w-10 h-1 rounded-full bg-slate-700 mx-auto md:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Add Macro Factor / Tracker</h3>
+        <button onclick="closeMacroModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveCustomMacro(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Indicator Name</label>
+          <input type="text" id="mName" required placeholder="e.g., US 10Y Treasury Yield" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Current Value</label>
+            <input type="text" id="mValue" required placeholder="e.g., 4.32%" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Change / Trend</label>
+            <input type="text" id="mChange" placeholder="e.g., +4 bps" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Category</label>
+          <select id="mCategory" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+            <option value="Macro Policy">Macro Policy</option>
+            <option value="Commodities">Commodities</option>
+            <option value="FX & Flows">FX &amp; Flows</option>
+            <option value="Valuation">Valuation</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Investor Notes</label>
+          <input type="text" id="mNotes" placeholder="Why this matters for NSE..." class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+        </div>
+        <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Save Tracker</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Ask AI Stock Deep-Dive -->
+  <div id="stockAiModal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/80 backdrop-blur-sm sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl md:rounded-2xl bg-slate-900 border-t md:border border-slate-800 p-5 pb-8 md:pb-5 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="w-10 h-1 rounded-full bg-slate-700 mx-auto md:hidden shrink-0"></div>
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+          <h3 id="stockAiTitle" class="text-base font-bold text-white">AI Stock Analysis</h3>
+        </div>
+        <button onclick="closeStockAiModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="stockAiBody" class="ai-prose text-xs sm:text-sm overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Install Mobile App Guide -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/80 backdrop-blur-sm sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl md:rounded-2xl bg-slate-900 border-t md:border border-slate-800 p-5 pb-8 md:pb-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-slate-700 mx-auto md:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
             <i data-lucide="smartphone" class="w-5 h-5 text-white"></i>
           </div>
           <div>
-            <h3 class="text-base font-bold">Install DalalPulse App</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Run full-screen like a native mobile app</p>
+            <h3 class="text-base font-bold text-white">Install DalalPulse App</h3>
+            <p class="text-[11px] text-slate-400">Run full-screen like a native mobile app</p>
           </div>
         </div>
-        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <button id="nativeInstallBtn" onclick="triggerNativeInstall()" class="hidden w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+      <button id="nativeInstallBtn" onclick="triggerNativeInstall()" class="hidden w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2">
         <i data-lucide="download" class="w-4 h-4"></i>
         <span>Install Directly Now</span>
       </button>
 
-      <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300">
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-1.5">
-          <p class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Android (Chrome)
-          </p>
+      <div class="space-y-3 text-xs text-slate-300">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+          <p class="font-bold text-white flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Android (Chrome)</p>
           <p>Tap the <strong>⋮ Menu</strong> (top-right) → Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong> → Confirm.</p>
         </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-1.5">
-          <p class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-sky-500"></span> iPhone / iPad (Safari)
-          </p>
-          <p>Tap the <strong>Share icon</strong> (square with upward arrow) at the bottom → Scroll down and tap <strong>"Add to Home Screen"</strong> → Tap <strong>Add</strong>.</p>
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+          <p class="font-bold text-white flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-500"></span> iPhone / iPad (Safari)</p>
+          <p>Tap the <strong>Share icon</strong> (bottom bar) → Scroll down and tap <strong>"Add to Home Screen"</strong> → Tap <strong>Add</strong>.</p>
         </div>
-
-        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
-          <p class="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-            <i data-lucide="globe" class="w-3.5 h-3.5"></i> Free 1-Minute HTTPS Hosting (Recommended)
-          </p>
-          <p class="text-[11px] leading-relaxed">For full standalone PWA install on mobile, download this single <code class="font-mono">dalalpulse.html</code> file (rename to <code class="font-mono">index.html</code>) and drag-and-drop it onto <strong>Netlify Drop</strong> (app.netlify.com/drop) or push to <strong>GitHub Pages</strong> for a free personal HTTPS URL.</p>
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1">
+          <p class="font-bold text-amber-300">Free 1-Minute HTTPS Hosting</p>
+          <p class="text-[11px] leading-relaxed text-amber-200/80">Download <code class="font-mono">dalalpulse.html</code>, rename it to <code class="font-mono">index.html</code>, and drop it onto <strong>Netlify Drop</strong> (app.netlify.com/drop) or <strong>GitHub Pages</strong> for a free personal HTTPS app URL.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Container (Raised above mobile bottom nav) -->
-  <div id="toastContainer" class="fixed bottom-20 md:bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
-<!-- ... existing code ... -->
-    let activeBriefingId = briefings[0]?.id || null;
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. SAFE STORAGE HELPER (NEVER THROWS IN SANDBOXED IFRAMES)
+    // =========================================================================
+    const memoryStore = {};
+    function safeGet(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return memoryStore[key] !== undefined ? memoryStore[key] : fallback;
+      }
+    }
+    function safeSet(key, value) {
+      memoryStore[key] = value;
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Fallback already stored in memoryStore
+      }
+    }
+    function safeIcons() {
+      try {
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. DEFAULT DATA (EXACT 18 ZERODHA HOLDINGS, BENCHMARKS & 10 MACRO TRACKERS)
+    // =========================================================================
+    const DEFAULT_HOLDINGS = [
+      { instrument: 'NIFTYBEES', qty: 74, avg: 278.21, ltp: 295.05, sl: null, category: 'ETF' },
+      { instrument: 'WAAREEENER', qty: 6, avg: 2993.33, ltp: 2409.15, sl: 2160, category: 'Direct Equity' },
+      { instrument: 'SYRMA', qty: 6, avg: 858.22, ltp: 1673.45, sl: 1540, category: 'Direct Equity' },
+      { instrument: 'INFRABEES', qty: 9, avg: 925.19, ltp: 972.19, sl: null, category: 'ETF' },
+      { instrument: 'TCS', qty: 3, avg: 3058.48, ltp: 2689.00, sl: null, category: 'Direct Equity' },
+      { instrument: 'EMBASSY', qty: 15, avg: 414.28, ltp: 431.27, sl: null, category: 'REIT' },
+      { instrument: 'AUTOBEES', qty: 21, avg: 258.15, ltp: 293.19, sl: null, category: 'ETF' },
+      { instrument: 'INFY', qty: 4, avg: 1826.85, ltp: 1230.20, sl: null, category: 'Direct Equity' },
+      { instrument: 'METALIETF', qty: 260, avg: 10.71, ltp: 11.96, sl: null, category: 'ETF' },
+      { instrument: 'FMCGIETF', qty: 50, avg: 60.08, ltp: 52.94, sl: null, category: 'ETF' },
+      { instrument: 'RELIANCE', qty: 2, avg: 1293.78, ltp: 1306.60, sl: null, category: 'Direct Equity' },
+      { instrument: 'PSUBNKIETF', qty: 20, avg: 89.50, ltp: 100.20, sl: null, category: 'ETF' },
+      { instrument: 'BANKBEES', qty: 2, avg: 587.73, ltp: 666.34, sl: null, category: 'ETF' },
+      { instrument: 'ANANTRAJ', qty: 2, avg: 548.85, ltp: 451.60, sl: null, category: 'Direct Equity' },
+      { instrument: 'GROWW', qty: 2, avg: 152.76, ltp: 234.02, sl: 215, category: 'Direct Equity' },
+      { instrument: 'BEL', qty: 1, avg: 410.60, ltp: 416.10, sl: null, category: 'Direct Equity' },
+      { instrument: 'URBANCO', qty: 2, avg: 131.40, ltp: 188.53, sl: 179, category: 'Direct Equity' },
+      { instrument: 'ITBEES', qty: 1, avg: 44.13, ltp: 38.62, sl: null, category: 'ETF' }
+    ];
+
+    const DEFAULT_BENCHMARKS = [
+      { id: 'nifty', name: 'Nifty 50', level: 25963.35, change: '+0.11%', support: 25840, resistance: 26042 },
+      { id: 'sensex', name: 'Sensex', level: 84512.45, change: '+0.13%', support: 84220, resistance: 84925 },
+      { id: 'banknifty', name: 'Bank Nifty', level: 64100.00, change: '+0.22%', support: 63900, resistance: 64400 }
+    ];
+
+    const DEFAULT_MACROS = [
+      { id: 'brent', name: 'Brent Crude', value: '$90.06/bbl', change: '-1.16%', category: 'Commodities', notes: '2-week low; tailwind for OMCs, paints & domestic inflation', custom: false },
+      { id: 'wti', name: 'WTI Crude', value: '$82.29/bbl', change: '-0.85%', category: 'Commodities', notes: 'US API inventory build keeping oil capped', custom: false },
+      { id: 'niftype', name: 'Nifty 50 P/E', value: '21.15x', change: 'Fair Zone', category: 'Valuation', notes: '9% below 10-yr median (23.23x); supports staggered SIPs', custom: false },
+      { id: 'gold24', name: 'Bengaluru 24K Gold', value: '₹1,31,010/10g', change: '-0.01%', category: 'Commodities', notes: 'Use Gold ETFs to avoid 17–25% physical GST & making friction', custom: false },
+      { id: 'gold22', name: 'Bengaluru 22K Gold', value: '₹1,20,090/10g', change: 'Flat', category: 'Commodities', notes: 'Retail jewellery benchmark ex-GST', custom: false },
+      { id: 'silver', name: 'Bengaluru Silver', value: '₹1,65,185/kg', change: '+2.89%', category: 'Commodities', notes: 'Sharp rebound alongside industrial metals', custom: false },
+      { id: 'usdinr', name: 'USD / INR', value: '₹92.51', change: '+10p', category: 'FX & Flows', notes: 'Stable 92.20–93.10 band despite US Fed 25-bps hike', custom: false },
+      { id: 'fedrate', name: 'US Fed Rate', value: '4.00%–4.25%', change: '+25 bps', category: 'Macro Policy', notes: 'Unanimous 12–0 hike; largely priced in by global equities', custom: false },
+      { id: 'rbirepo', name: 'RBI Repo Rate', value: '6.00%', change: 'Tightened', category: 'Macro Policy', notes: 'FY27 CPI revised to 5.2%; watch rate-sensitive realty/autos', custom: false },
+      { id: 'fiidii', name: 'FII/DII & India VIX', value: 'FII +₹3,412 Cr | VIX 14.44', change: 'Calm', category: 'FX & Flows', notes: 'FIIs flipped net buyers; low VIX supports steady trend', custom: false }
+    ];
+
+    const DEFAULT_BRIEFING = {
+      id: 'init-dec10',
+      date: 'Thu, Dec 10, 2026 • 08:30 AM IST',
+      content: `### 1. Macro Pulse & Overnight Catalysts
+- **US Fed FOMC:** Delivered an expected **25-bps rate hike (4.00%–4.25%)** in a 12–0 vote. Because it was 95% priced in, global equities and USD/INR (**₹92.51**) absorbed the move calmly.
+- **Crude Oil Relief:** Brent dipped near **$90.06/bbl** (WTI **$82.29/bbl**), providing a strong margin cushion for domestic OMCs, paints, and inflation.
+- **Valuation & Flows:** Nifty 50 P/E sits at a fair **21.15x** while FIIs turned net buyers (**+₹3,412 Cr**) with India VIX calm at **14.44**.
+
+### 2. NSE Index Playbook
+- **Nifty 50 (25,963.35):** Defending **25,840** keeps bulls positioned to clear **26,042**; avoid chasing opening spikes on expiry day.
+- **Sensex (84,512.45) & Bank Nifty (64,100):** Watch **84,220** and **63,900** as key intraday floors.
+
+### 3. Portfolio & Trailing Stop-Loss Watch
+- **URBANCO (LTP ₹188.53 | +43.5%):** Trading well above your ₹131.40 cost and the ₹156 QIP floor. Hold with a strict trailing stop at **₹179.00**.
+- **SYRMA (LTP ₹1,673.45 | +95.0%):** Nomura Buy (₹1,940 target) and defence subsidiary launch support momentum. Enforce your **₹1,540** trailing stop.
+- **WAAREEENER (LTP ₹2,409.15 | -19.5%):** Largest single-stock weight (15.3%). Avoid averaging down until it reclaims ₹2,550; hard support sits at **₹2,160**.
+- **Gold Hedge Gap:** You currently hold **0% Gold ETFs** vs. your 10–15% target. Use Gold ETFs rather than physical gold (~₹1.31L/10g + 17–25% friction) to build a low-cost volatility buffer.`
+    };
+
+    // State
+    let holdings = safeGet('dp_holdings_v2', DEFAULT_HOLDINGS);
+    let benchmarks = safeGet('dp_benchmarks_v2', DEFAULT_BENCHMARKS);
+    let macros = safeGet('dp_macros_v2', DEFAULT_MACROS);
+    let briefings = safeGet('dp_briefings_v2', [DEFAULT_BRIEFING]);
+    let activeBriefingId = briefings[0]?.id || DEFAULT_BRIEFING.id;
     let activeCategoryFilter = 'ALL';
     let deferredInstallPrompt = null;
-    let goldCalcMode = 'grams';
-<!-- ... existing code ... -->
+    let allocationChartInst = null;
+    let pnlChartInst = null;
+
+    // =========================================================================
+    // 3. FORMATTING & COMPUTATION HELPERS
+    // =========================================================================
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function enrichHolding(h) {
+      const invested = h.qty * h.avg;
+      const curVal = h.qty * h.ltp;
+      const pnl = curVal - invested;
+      const netChg = invested > 0 ? (pnl / invested) * 100 : 0;
+      return { ...h, invested, curVal, pnl, netChg };
+    }
+
+    function getSLBadge(h) {
+      if (!h.sl || h.sl <= 0) return { label: 'No SL', cls: 'bg-slate-800 text-slate-400' };
+      const distPct = ((h.ltp - h.sl) / h.ltp) * 100;
+      if (distPct <= 0) return { label: 'SL Hit!', cls: 'bg-rose-500/20 text-rose-400 border border-rose-500/30' };
+      if (distPct <= 5) return { label: `${distPct.toFixed(1)}% away`, cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' };
+      return { label: `${distPct.toFixed(1)}% safe`, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' };
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-xs font-medium text-white shadow-xl';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3000);
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return '';
+      let html = md
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/^\s*[-*] (.*$)/gim, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+      html = html.replace(/\n{2,}/g, '<br/>');
+      return html;
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & PWA MANIFEST (DEFENSIVE TRY/CATCH)
+    // =========================================================================
     function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => {
         p.classList.add('hidden');
         p.classList.remove('tab-animate');
       });
-      const targetPanel = document.getElementById(`tab-${tabId}`);
-      targetPanel.classList.remove('hidden');
-      targetPanel.classList.add('tab-animate');
+      const panel = document.getElementById(`tab-${tabId}`);
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.classList.add('tab-animate');
+      }
 
-      // Desktop Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabId;
         btn.className = active
-          ? 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
-          : 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent';
+          ? 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+          : 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-slate-900 hover:text-white border border-transparent';
       });
 
-      // Mobile Bottom Nav Tabs
       document.querySelectorAll('.mob-tab-btn').forEach(btn => {
         const active = btn.dataset.mobTab === tabId;
         const pill = btn.querySelector('.mob-pill');
         btn.className = active
-          ? 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] transition text-emerald-600 dark:text-emerald-400'
-          : 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] transition text-slate-500 dark:text-slate-400';
-        pill.className = active
-          ? 'mob-pill px-3.5 py-1 rounded-full transition bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-          : 'mob-pill px-3.5 py-1 rounded-full transition bg-transparent';
+          ? 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] transition text-emerald-400'
+          : 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] transition text-slate-400';
+        if (pill) {
+          pill.className = active
+            ? 'mob-pill px-3.5 py-1 rounded-full transition bg-emerald-500/15 text-emerald-400'
+            : 'mob-pill px-3.5 py-1 rounded-full transition bg-transparent';
+        }
       });
 
       if (tabId === 'analytics') {
-        renderAnalyticsCharts();
         renderRiskAudit();
+        renderAnalyticsCharts();
       }
       if (tabId === 'macro') {
         calculateGoldEfficiency();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      lucide.createIcons();
+      safeIcons();
     }
 
-    // =========================================================================
-    // 4B. PWA MANIFEST INJECTION & INSTALL MODAL
-    // =========================================================================
-    function injectPWAManifest() {
-      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M96 320l88-88 64 56 104-128 64 48' fill='none' stroke='%2310b981' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='416' cy='208' r='22' fill='%23f59e0b'/%3E%3C/svg%3E";
-      const manifest = {
-        name: 'DalalPulse — NSE & Macro Terminal',
-        short_name: 'DalalPulse',
-        description: 'Mobile-first NSE portfolio, trailing stop-loss, and macro intelligence terminal.',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#020617',
-        theme_color: '#0f172a',
-        orientation: 'portrait-primary',
-        icons: [
-          { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    }
+    function initPWA() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M96 320l88-88 64 56 104-128 64 48' fill='none' stroke='%2310b981' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='416' cy='208' r='22' fill='%23f59e0b'/%3E%3C/svg%3E";
+        const manifest = {
+          name: 'DalalPulse — NSE & Macro Terminal',
+          short_name: 'DalalPulse',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [{ src: iconSvg, sizes: '512x512', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('nativeInstallBtn');
-      if (btn) btn.classList.remove('hidden');
-    });
+      try {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const btn = document.getElementById('nativeInstallBtn');
+          if (btn) btn.classList.remove('hidden');
+        });
+      } catch (e) {}
+    }
 
     async function triggerNativeInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') showToast('Installing DalalPulse...');
-      deferredInstallPrompt = null;
-      closeInstallModal();
+      try {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        closeInstallModal();
+      } catch (e) {}
     }
 
     function openInstallModal() {
       const m = document.getElementById('installModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      lucide.createIcons();
+      m.classList.remove('hidden'); m.classList.add('flex');
+      safeIcons();
     }
-
     function closeInstallModal() {
       const m = document.getElementById('installModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      m.classList.add('hidden'); m.classList.remove('flex');
     }
-<!-- ... existing code ... -->
+
+    // =========================================================================
+    // 5. TAB 1 RENDERING: TOP MACRO STRIP, BENCHMARKS & BRIEFING
+    // =========================================================================
+    function renderTopMacroStrip() {
+      const brent = macros.find(m => m.id === 'brent')?.value || '$90.06/bbl';
+      const wti = macros.find(m => m.id === 'wti')?.value || '$82.29/bbl';
+      const pe = macros.find(m => m.id === 'niftype')?.value || '21.15x';
+      const gold = macros.find(m => m.id === 'gold24')?.value || '₹1,31,010/10g';
+      const silver = macros.find(m => m.id === 'silver')?.value || '₹1,65,185/kg';
+      const fx = macros.find(m => m.id === 'usdinr')?.value || '₹92.51';
+
+      const cards = [
+        { label: 'Crude Oil', val: `Brent ${brent}`, sub: `WTI ${wti}`, color: 'text-emerald-400', icon: 'droplet' },
+        { label: 'Nifty 50 P/E', val: pe, sub: 'Fair Zone (10Y Med: 23.2x)', color: 'text-sky-400', icon: 'bar-chart-2' },
+        { label: 'BLR Gold & Silver', val: `24K ${gold}`, sub: `Silver ${silver}`, color: 'text-amber-400', icon: 'coins' },
+        { label: 'USD / INR', val: fx, sub: 'Stable post-Fed 25bps hike', color: 'text-indigo-400', icon: 'indian-rupee' }
+      ];
+
+      document.getElementById('topMacroStrip').innerHTML = cards.map(c => `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${c.label}</span>
+            <i data-lucide="${c.icon}" class="w-4 h-4 ${c.color}"></i>
+          </div>
+          <p class="font-mono text-sm sm:text-base font-bold text-white truncate">${c.val}</p>
+          <p class="text-[11px] text-slate-400 truncate">${c.sub}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderBenchmarks() {
+      document.getElementById('benchmarksGrid').innerHTML = benchmarks.map(b => `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-white">${b.name}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-400">${b.change}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] uppercase text-slate-500 mb-1">Level</label>
+              <input type="number" step="0.05" value="${b.level}" onchange="updateBenchmark('${b.id}','level',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-500 mb-1">Support</label>
+              <input type="number" step="1" value="${b.support}" onchange="updateBenchmark('${b.id}','support',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-500 mb-1">Resistance</label>
+              <input type="number" step="1" value="${b.resistance}" onchange="updateBenchmark('${b.id}','resistance',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-500" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateBenchmark(id, field, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      benchmarks = benchmarks.map(b => b.id === id ? { ...b, [field]: num } : b);
+      safeSet('dp_benchmarks_v2', benchmarks);
+      showToast('Index level updated');
+    }
+
+    function renderBriefingSection() {
+      const pills = document.getElementById('briefingHistoryPills');
+      pills.innerHTML = briefings.map(b => {
+        const active = b.id === activeBriefingId;
+        return `<button onclick="selectBriefing('${b.id}')" class="px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition ${active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-950 text-slate-400 border border-slate-800'}">${b.date.split('•')[0].trim()}</button>`;
+      }).join('');
+
+      const active = briefings.find(b => b.id === activeBriefingId) || briefings[0];
+      if (active) {
+        document.getElementById('briefingTimestamp').textContent = active.date;
+        document.getElementById('briefingContent').innerHTML = renderMarkdown(active.content);
+      }
+    }
+
+    function selectBriefing(id) {
+      activeBriefingId = id;
+      renderBriefingSection();
+    }
+
+    // =========================================================================
+    // 6. TAB 2 RENDERING: PORTFOLIO KPIs, CSV SYNC & HOLDINGS
+    // =========================================================================
+    function renderPortfolioKPIs() {
+      const enriched = holdings.map(enrichHolding);
+      const totalInv = enriched.reduce((s, h) => s + h.invested, 0);
+      const totalCur = enriched.reduce((s, h) => s + h.curVal, 0);
+      const totalPnl = totalCur - totalInv;
+      const totalPct = totalInv > 0 ? (totalPnl / totalInv) * 100 : 0;
+      const isPos = totalPnl >= 0;
+
+      document.getElementById('headerPortfolioVal').textContent = formatINR(totalCur);
+      const hdrPnl = document.getElementById('headerPortfolioPnl');
+      hdrPnl.textContent = `(${isPos ? '+' : ''}${totalPct.toFixed(2)}%)`;
+      hdrPnl.className = `font-mono ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('portfolioKpis').innerHTML = `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">Total Invested</p>
+          <p class="font-mono text-xl font-bold text-white mt-1">${formatINR(totalInv)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${holdings.length} active positions</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">Current Value</p>
+          <p class="font-mono text-xl font-bold text-white mt-1">${formatINR(totalCur)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Live editable LTP</p>
+        </div>
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">Total Unrealized P&amp;L</p>
+          <p class="font-mono text-xl font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'} mt-1">${isPos ? '+' : ''}${formatINR(totalPnl)}</p>
+          <p class="text-[11px] font-mono ${isPos ? 'text-emerald-400/80' : 'text-rose-400/80'} mt-0.5">${isPos ? '+' : ''}${totalPct.toFixed(2)}% overall return</p>
+        </div>
+      `;
+    }
+
     function setCategoryFilter(cat) {
       activeCategoryFilter = cat;
       document.querySelectorAll('.cat-pill').forEach(btn => {
         const active = btn.dataset.cat === cat;
         btn.className = active
-          ? 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition bg-emerald-600 text-white shadow-sm'
-          : 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800';
+          ? 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition bg-emerald-600 text-white'
+          : 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition bg-slate-950 text-slate-400 border border-slate-800';
       });
-      renderHoldingsTable();
+      renderHoldings();
     }
 
-    function renderHoldingsTable() {
-      const search = (document.getElementById('holdingsSearch')?.value || '').trim().toLowerCase();
-      const cat = activeCategoryFilter;
+    function renderHoldings() {
+      const q = (document.getElementById('holdingsSearch')?.value || '').trim().toLowerCase();
       const sortVal = document.getElementById('sortHoldings')?.value || 'curVal-desc';
-      const [sortField, sortDir] = sortVal.split('-');
+      const [field, dir] = sortVal.split('-');
 
-      let filtered = holdings.filter(h => {
-        const matchSearch = h.instrument.toLowerCase().includes(search) || (h.notes && h.notes.toLowerCase().includes(search));
-        const matchCat = cat === 'ALL' || h.category === cat;
-        return matchSearch && matchCat;
+      let list = holdings.map(enrichHolding).filter(h => {
+        const matchQ = h.instrument.toLowerCase().includes(q) || h.category.toLowerCase().includes(q);
+        const matchCat = activeCategoryFilter === 'ALL' || h.category === activeCategoryFilter;
+        return matchQ && matchCat;
       });
 
-      filtered.sort((a, b) => {
-        if (sortField === 'instrument') {
-          return sortDir === 'asc' ? a.instrument.localeCompare(b.instrument) : b.instrument.localeCompare(a.instrument);
-        }
-        return sortDir === 'asc' ? a[sortField] - b[sortField] : b[sortField] - a[sortField];
+      list.sort((a, b) => {
+        if (field === 'instrument') return dir === 'asc' ? a.instrument.localeCompare(b.instrument) : b.instrument.localeCompare(a.instrument);
+        return dir === 'asc' ? a[field] - b[field] : b[field] - a[field];
       });
 
-      const tbody = document.getElementById('holdingsTableBody');
-      const mobileCards = document.getElementById('holdingsMobileCards');
+      const mobileEl = document.getElementById('holdingsMobileCards');
+      const tableEl = document.getElementById('holdingsTableBody');
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500 text-xs">No holdings match your filter.</td></tr>`;
-        mobileCards.innerHTML = `<div class="py-8 text-center text-slate-500 text-xs">No holdings match your filter.</div>`;
+      if (!list.length) {
+        mobileEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No holdings match your search.</div>`;
+        tableEl.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-xs text-slate-500">No holdings match your search.</td></tr>`;
         return;
       }
 
-      // Render Mobile Vertical Stock Cards (<768px)
-      mobileCards.innerHTML = filtered.map(h => {
-        const slStatus = getSLStatus(h);
-        const pnlColor = h.pnl >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
-        const pnlBg = h.pnl >= 0 ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-rose-500/10 border-rose-500/20';
+      // Mobile Cards
+      mobileEl.innerHTML = list.map(h => {
+        const slBadge = getSLBadge(h);
+        const isPos = h.pnl >= 0;
         return `
           <div class="p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
+              <div>
                 <div class="flex items-center gap-2">
-                  <span class="font-mono font-bold text-sm">${h.instrument}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${h.category.replace('Index & Sector ', '')}</span>
+                  <span class="font-mono font-bold text-sm text-white">${h.instrument}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300">${h.category}</span>
                 </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">Qty ${h.qty} • Avg ${formatINR(h.avg)} • Val ${formatINR(h.curVal)}</p>
+                <p class="text-[11px] font-mono text-slate-400 mt-0.5">Qty ${h.qty} • Avg ${formatINR(h.avg)} • Val ${formatINR(h.curVal)}</p>
               </div>
-              <div class="text-right shrink-0">
-                <div class="inline-flex flex-col items-end px-2.5 py-1 rounded-xl border ${pnlBg} ${pnlColor} font-mono">
-                  <span class="text-xs font-bold">${h.pnl >= 0 ? '+' : ''}${formatINR(h.pnl)}</span>
-                  <span class="text-[10px] font-semibold">${h.netChg >= 0 ? '+' : ''}${h.netChg.toFixed(2)}%</span>
-                </div>
+              <div class="text-right font-mono px-2.5 py-1 rounded-xl border ${isPos ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' : 'bg-rose-500/10 border-rose-500/25 text-rose-400'}">
+                <div class="text-xs font-bold">${isPos ? '+' : ''}${formatINR(h.pnl)}</div>
+                <div class="text-[10px]">${isPos ? '+' : ''}${h.netChg.toFixed(2)}%</div>
               </div>
             </div>
-
             <div class="grid grid-cols-3 gap-2 items-end">
               <div>
-                <label class="block text-[10px] uppercase text-slate-400 mb-1">LTP (₹)</label>
-                <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}', 'ltp', this.value)" class="w-full min-h-[40px] font-mono font-semibold text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+                <label class="block text-[10px] uppercase text-slate-500 mb-1">LTP (₹)</label>
+                <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}','ltp',this.value)" class="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
               </div>
               <div>
-                <label class="flex items-center justify-between text-[10px] uppercase text-slate-400 mb-1">
-                  <span>Trail SL</span>
-                  <span class="px-1.5 py-0.2 rounded-full text-[9px] font-semibold ${slStatus.cls}">${slStatus.label}</span>
+                <label class="flex items-center justify-between text-[10px] uppercase text-slate-500 mb-1">
+                  <span>Stop</span>
+                  <span class="px-1.5 rounded-full text-[9px] font-semibold ${slBadge.cls}">${slBadge.label}</span>
                 </label>
-                <input type="number" step="0.5" value="${h.sl || ''}" placeholder="Set SL" onchange="updateHoldingField('${h.instrument}', 'sl', this.value)" class="w-full min-h-[40px] font-mono text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+                <input type="number" step="0.5" value="${h.sl || ''}" placeholder="Set SL" onchange="updateHoldingField('${h.instrument}','sl',this.value)" class="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-500" />
               </div>
-              <button onclick="askAiAboutStock('${h.instrument}')" class="min-h-[40px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/25 transition active:scale-95">
+              <button onclick="askAiStock('${h.instrument}')" class="min-h-[40px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition active:scale-95">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                 <span>Ask AI</span>
               </button>
@@ -412,13 +894,450 @@
         `;
       }).join('');
 
-      // Render Desktop Table Rows (>=768px)
-      tbody.innerHTML = filtered.map(h => {
-<!-- ... existing code ... -->
-    // Initialize Application
-    window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      injectPWAManifest();
+      // Desktop Table
+      tableEl.innerHTML = list.map(h => {
+        const slBadge = getSLBadge(h);
+        const isPos = h.pnl >= 0;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4">
+              <div class="font-mono font-bold text-white">${h.instrument}</div>
+              <span class="text-[10px] text-slate-400">${h.category}</span>
+            </td>
+            <td class="py-3 px-3 text-right font-mono text-slate-300">${h.qty}</td>
+            <td class="py-3 px-3 text-right font-mono text-slate-400">${formatINR(h.avg)}</td>
+            <td class="py-3 px-3 text-right">
+              <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}','ltp',this.value)" class="w-24 text-right px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+            </td>
+            <td class="py-3 px-3 text-right font-mono font-semibold text-white">${formatINR(h.curVal)}</td>
+            <td class="py-3 px-3 text-right font-mono ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
+              <div class="font-bold">${isPos ? '+' : ''}${formatINR(h.pnl)}</div>
+              <div class="text-[10px]">${isPos ? '+' : ''}${h.netChg.toFixed(2)}%</div>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <div class="flex flex-col items-end gap-1">
+                <input type="number" step="0.5" value="${h.sl || ''}" placeholder="Set SL" onchange="updateHoldingField('${h.instrument}','sl',this.value)" class="w-24 text-right px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-500" />
+                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${slBadge.cls}">${slBadge.label}</span>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="askAiStock('${h.instrument}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold transition">
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Ask AI
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      safeIcons();
+    }
+
+    function updateHoldingField(instrument, field, val) {
+      const num = val === '' ? null : parseFloat(val);
+      if (val !== '' && isNaN(num)) return;
+      holdings = holdings.map(h => h.instrument === instrument ? { ...h, [field]: num } : h);
+      safeSet('dp_holdings_v2', holdings);
+      renderPortfolioKPIs();
+      renderHoldings();
+      showToast(`${instrument} ${field.toUpperCase()} updated`);
+    }
+
+    function resetDefaultHoldings() {
+      holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
+      safeSet('dp_holdings_v2', holdings);
+      document.getElementById('csvDiffBanner').classList.add('hidden');
+      renderPortfolioKPIs();
+      renderHoldings();
+      showToast('Restored default 18 Zerodha holdings');
+    }
+
+    // Zerodha CSV Parser (preserves existing trailing stops)
+    function handleCsvFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) { showToast('CSV appears empty'); return; }
+          const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+          const idxInst = headers.findIndex(h => h.includes('instrument') || h.includes('symbol'));
+          const idxQty = headers.findIndex(h => h.includes('qty'));
+          const idxAvg = headers.findIndex(h => h.includes('avg'));
+          const idxLtp = headers.findIndex(h => h.includes('ltp'));
+
+          if (idxInst === -1 || idxQty === -1 || idxAvg === -1 || idxLtp === -1) {
+            showToast('Could not find Instrument, Qty., Avg. cost, LTP columns');
+            return;
+          }
+
+          const oldMap = {};
+          holdings.forEach(h => { oldMap[h.instrument] = h; });
+
+          const parsed = [];
+          let added = 0, updated = 0;
+
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(',').map(c => c.replace(/"/g, '').trim());
+            const inst = (cols[idxInst] || '').toUpperCase();
+            const qty = parseFloat(cols[idxQty]);
+            const avg = parseFloat(cols[idxAvg]);
+            const ltp = parseFloat(cols[idxLtp]);
+            if (!inst || isNaN(qty) || isNaN(avg) || isNaN(ltp)) continue;
+
+            const prev = oldMap[inst];
+            const category = prev ? prev.category : (inst.includes('BEES') || inst.includes('ETF') ? 'ETF' : (inst.includes('EMBASSY') || inst.includes('REIT') ? 'REIT' : 'Direct Equity'));
+            const sl = prev ? prev.sl : null;
+
+            if (prev) updated++; else added++;
+            parsed.push({ instrument: inst, qty, avg, ltp, sl, category });
+          }
+
+          const newSet = new Set(parsed.map(p => p.instrument));
+          const removed = holdings.filter(h => !newSet.has(h.instrument)).length;
+
+          holdings = parsed;
+          safeSet('dp_holdings_v2', holdings);
+
+          const banner = document.getElementById('csvDiffBanner');
+          banner.textContent = `CSV Synced: ${parsed.length} holdings loaded (${added} new, ${updated} updated, ${removed} removed). Existing trailing stop-losses preserved.`;
+          banner.classList.remove('hidden');
+
+          renderPortfolioKPIs();
+          renderHoldings();
+          showToast('Zerodha CSV synced successfully');
+        } catch (err) {
+          showToast('Error parsing CSV file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 7. TAB 3 RENDERING: MACRO TRACKERS & GOLD CALCULATOR
+    // =========================================================================
+    function renderMacroTrackers() {
+      document.getElementById('macroTrackersGrid').innerHTML = macros.map(m => `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">${m.category}</span>
+              <h3 class="text-sm font-bold text-white">${m.name}</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">${m.change || '—'}</span>
+              ${m.custom ? `<button onclick="deleteMacro('${m.id}')" class="p-1 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>
+          </div>
+          <input type="text" value="${m.value}" onchange="updateMacroValue('${m.id}', this.value)" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-400 leading-relaxed">${m.notes || ''}</p>
+        </div>
+      `).join('');
+      safeIcons();
+    }
+
+    function updateMacroValue(id, val) {
+      macros = macros.map(m => m.id === id ? { ...m, value: val } : m);
+      safeSet('dp_macros_v2', macros);
+      renderTopMacroStrip();
+      showToast('Macro tracker updated');
+    }
+
+    function openMacroModal() {
+      const m = document.getElementById('macroModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      safeIcons();
+    }
+    function closeMacroModal() {
+      const m = document.getElementById('macroModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveCustomMacro(e) {
+      e.preventDefault();
+      const item = {
+        id: 'custom-' + Date.now(),
+        name: document.getElementById('mName').value.trim(),
+        value: document.getElementById('mValue').value.trim(),
+        change: document.getElementById('mChange').value.trim() || 'Custom',
+        category: document.getElementById('mCategory').value,
+        notes: document.getElementById('mNotes').value.trim(),
+        custom: true
+      };
+      macros.push(item);
+      safeSet('dp_macros_v2', macros);
+      e.target.reset();
+      closeMacroModal();
+      renderMacroTrackers();
+      showToast(`Added ${item.name}`);
+    }
+
+    function deleteMacro(id) {
+      macros = macros.filter(m => m.id !== id);
+      safeSet('dp_macros_v2', macros);
+      renderMacroTrackers();
+      showToast('Tracker removed');
+    }
+
+    function calculateGoldEfficiency() {
+      const spot10g = parseFloat(document.getElementById('calcSpotRate')?.value) || 131010;
+      const grams = parseFloat(document.getElementById('calcGrams')?.value) || 10;
+      const makingPct = parseFloat(document.getElementById('calcMakingPct')?.value) || 15;
+
+      const baseCost = (spot10g / 10) * grams;
+      const makingCost = baseCost * (makingPct / 100);
+      const gstCost = (baseCost + makingCost) * 0.03;
+      const physicalTotal = baseCost + makingCost + gstCost;
+
+      const etfCost = baseCost * 1.005; // ~0.5% expense/tracking
+      const savings = physicalTotal - etfCost;
+
+      document.getElementById('goldCalcResults').innerHTML = `
+        <div class="rounded-xl bg-slate-950 border border-rose-500/25 p-3.5">
+          <p class="text-[10px] uppercase text-slate-400">Physical Gold Landed Cost</p>
+          <p class="font-mono text-base font-bold text-rose-400 mt-1">${formatINR(physicalTotal)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Includes ${makingPct}% making + 3% GST</p>
+        </div>
+        <div class="rounded-xl bg-slate-950 border border-emerald-500/25 p-3.5">
+          <p class="text-[10px] uppercase text-slate-400">Gold ETF Equivalent Cost</p>
+          <p class="font-mono text-base font-bold text-emerald-400 mt-1">${formatINR(etfCost)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">~0.5% annual tracking/expense</p>
+        </div>
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5">
+          <p class="text-[10px] uppercase text-amber-300">Friction Saved via Gold ETF</p>
+          <p class="font-mono text-base font-bold text-amber-300 mt-1">${formatINR(savings)}</p>
+          <p class="text-[11px] text-amber-200/80 mt-0.5">${((savings / baseCost) * 100).toFixed(1)}% saved upfront</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. TAB 4 RENDERING: RISK AUDIT & CHART.JS (DEFENSIVE TRY/CATCH)
+    // =========================================================================
+    function renderRiskAudit() {
+      const enriched = holdings.map(enrichHolding);
+      const totalVal = enriched.reduce((s, h) => s + h.curVal, 0) || 1;
+
+      const waaree = enriched.find(h => h.instrument === 'WAAREEENER')?.curVal || 0;
+      const syrma = enriched.find(h => h.instrument === 'SYRMA')?.curVal || 0;
+      const top2Pct = ((waaree + syrma) / totalVal) * 100;
+
+      const itVal = enriched.filter(h => ['INFY', 'TCS', 'ITBEES'].includes(h.instrument)).reduce((s, h) => s + h.curVal, 0);
+      const itPct = (itVal / totalVal) * 100;
+
+      const tails = enriched.filter(h => h.qty <= 2 && h.curVal < 3000);
+      const goldVal = enriched.filter(h => h.instrument.includes('GOLD')).reduce((s, h) => s + h.curVal, 0);
+      const goldPct = (goldVal / totalVal) * 100;
+
+      const cards = [
+        {
+          title: 'Single-Stock Concentration',
+          badge: `${top2Pct.toFixed(1)}% Weight`,
+          cls: 'border-rose-500/30 bg-rose-500/5',
+          badgeCls: 'bg-rose-500/20 text-rose-400',
+          desc: `WAAREEENER (${((waaree/totalVal)*100).toFixed(1)}%) + SYRMA (${((syrma/totalVal)*100).toFixed(1)}%) represent over a quarter of your portfolio. Enforce trailing stops (₹1,540 on SYRMA) and avoid averaging down on WAAREEENER prematurely.`
+        },
+        {
+          title: 'Gold ETF Hedge Gap',
+          badge: `${goldPct.toFixed(1)}% vs 10–15% Target`,
+          cls: 'border-amber-500/30 bg-amber-500/5',
+          badgeCls: 'bg-amber-500/20 text-amber-300',
+          desc: `Zero Gold ETF units detected in this demat snapshot. Consider building a 10–15% non-correlated Gold BeES sleeve on dips to dampen equity drawdowns.`
+        },
+        {
+          title: 'IT Sector Exposure',
+          badge: `${itPct.toFixed(1)}% Combined`,
+          cls: 'border-sky-500/30 bg-sky-500/5',
+          badgeCls: 'bg-sky-500/20 text-sky-400',
+          desc: `INFY + TCS + ITBEES total ${formatINR(itVal)}. Hold existing shares for dividend yield and INR stability (~₹92.51/USD) rather than adding fresh IT capital right after the Fed hike.`
+        },
+        {
+          title: 'Micro / Tail Positions',
+          badge: `${tails.length} Starter Tickers`,
+          cls: 'border-slate-700 bg-slate-900',
+          badgeCls: 'bg-slate-800 text-slate-300',
+          desc: `${tails.map(t => t.instrument).join(', ')} hold 1–2 shares each. Use dips to consolidate high-conviction winners or prune tiny allocations that barely move portfolio returns.`
+        }
+      ];
+
+      document.getElementById('riskAuditGrid').innerHTML = cards.map(c => `
+        <div class="rounded-2xl border p-4 space-y-2 ${c.cls}">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">${c.title}</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold ${c.badgeCls}">${c.badge}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${c.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderAnalyticsCharts() {
+      try {
+        if (typeof Chart === 'undefined') return;
+        const enriched = holdings.map(enrichHolding);
+
+        // 1. Asset Allocation Doughnut
+        const catTotals = { 'ETF': 0, 'Direct Equity': 0, 'REIT': 0 };
+        enriched.forEach(h => { catTotals[h.category] = (catTotals[h.category] || 0) + h.curVal; });
+
+        const ctx1 = document.getElementById('allocationChart');
+        if (ctx1) {
+          if (allocationChartInst) allocationChartInst.destroy();
+          allocationChartInst = new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+              labels: Object.keys(catTotals),
+              datasets: [{
+                data: Object.values(catTotals),
+                backgroundColor: ['#10b981', '#38bdf8', '#f59e0b'],
+                borderColor: '#0f172a',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } }
+              }
+            }
+          });
+        }
+
+        // 2. Top Winners & Losers Bar Chart
+        const sortedPnl = [...enriched].sort((a, b) => b.pnl - a.pnl);
+        const topAndBottom = [...sortedPnl.slice(0, 4), ...sortedPnl.slice(-4)];
+
+        const ctx2 = document.getElementById('pnlChart');
+        if (ctx2) {
+          if (pnlChartInst) pnlChartInst.destroy();
+          pnlChartInst = new Chart(ctx2, {
+            type: 'bar',
+            data: {
+              labels: topAndBottom.map(h => h.instrument),
+              datasets: [{
+                label: 'Unrealized P&L (₹)',
+                data: topAndBottom.map(h => Number(h.pnl.toFixed(2))),
+                backgroundColor: topAndBottom.map(h => h.pnl >= 0 ? '#10b981' : '#f43f5e'),
+                borderRadius: 6
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                y: { ticks: { color: '#e2e8f0', font: { size: 10, family: 'JetBrains Mono' } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+      } catch (e) {
+        // Safely ignore Chart.js errors so UI never breaks
+      }
+    }
+
+    // =========================================================================
+    // 9. GEMINI API INTEGRATION (EXPONENTIAL BACKOFF)
+    // =========================================================================
+    async function callGeminiAPI(prompt, systemInstruction) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          throw new Error('Empty response');
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    async function generateDailyBriefing() {
+      const btn = document.getElementById('generateBriefingBtn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-pulse">Generating AI Briefing...</span>`;
+
+      const portfolioSummary = holdings.map(h => {
+        const e = enrichHolding(h);
+        return `${e.instrument} (${e.category}): Qty ${e.qty}, Avg ₹${e.avg}, LTP ₹${e.ltp}, P&L ${e.netChg.toFixed(1)}%, SL ${e.sl || 'None'}`;
+      }).join('\n');
+
+      const macroSummary = macros.map(m => `${m.name}: ${m.value} (${m.change}) - ${m.notes}`).join('\n');
+      const indexSummary = benchmarks.map(b => `${b.name}: ${b.level} (Supp: ${b.support}, Res: ${b.resistance})`).join('\n');
+
+      const prompt = `Generate a concise, actionable daily NSE morning briefing for a retail investor in Bengaluru.\n\nINDEX LEVELS:\n${indexSummary}\n\nMACRO TRACKERS:\n${macroSummary}\n\nCURRENT HOLDINGS:\n${portfolioSummary}\n\nStructure with ### headings: 1. 4-Metric Macro Analysis & Overnight Catalysts, 2. Nifty & Sensex Strategy, 3. Key Portfolio Actions (URBANCO, SYRMA, WAAREEENER & trailing stops), 4. Gold ETF Hedge Check.`;
+
+      try {
+        const text = await callGeminiAPI(prompt, 'You are an expert Indian NSE equity & macro analyst advising a disciplined retail investor in Bengaluru. Be concise, data-driven, and practical.');
+        const nowStr = new Date().toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const newItem = { id: 'br-' + Date.now(), date: nowStr, content: text };
+        briefings.unshift(newItem);
+        if (briefings.length > 7) briefings.pop();
+        activeBriefingId = newItem.id;
+        safeSet('dp_briefings_v2', briefings);
+        renderBriefingSection();
+        showToast('New AI Morning Briefing generated');
+      } catch (e) {
+        showToast('AI service busy—showing latest saved briefing');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        safeIcons();
+      }
+    }
+
+    async function askAiStock(instrument) {
+      const h = holdings.find(x => x.instrument === instrument);
+      if (!h) return;
+      const e = enrichHolding(h);
+
+      const modal = document.getElementById('stockAiModal');
+      document.getElementById('stockAiTitle').textContent = `AI Brief: ${e.instrument}`;
+      document.getElementById('stockAiBody').innerHTML = `<p class="text-slate-400 animate-pulse py-6 text-center">Analyzing ${e.instrument} position &amp; trailing stop-loss...</p>`;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      safeIcons();
+
+      const prompt = `Provide a crisp retail investor deep-dive on NSE ticker ${e.instrument} (${e.category}).\nMy Position: Qty ${e.qty}, Avg Cost ₹${e.avg}, Current LTP ₹${e.ltp}, Unrealized P&L ${formatINR(e.pnl)} (${e.netChg.toFixed(2)}%), Current Trailing Stop: ${e.sl ? '₹' + e.sl : 'Not set'}.\nInclude: 1) Position & Risk Assessment, 2) Key Technical / Support Levels, 3) Actionable Trailing Stop-Loss or Hold/Trim Guidance.`;
+
+      try {
+        const text = await callGeminiAPI(prompt, 'You are a concise Indian NSE equity advisor. Give clear, bulleted, actionable risk-management advice.');
+        document.getElementById('stockAiBody').innerHTML = renderMarkdown(text);
+      } catch (err) {
+        document.getElementById('stockAiBody').innerHTML = `<p class="text-rose-400">Could not reach AI service right now. Please try again in a moment.</p>`;
+      }
+    }
+
+    function closeStockAiModal() {
+      const m = document.getElementById('stockAiModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP ON DOMCONTENTLOADED
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initPWA();
       renderTopMacroStrip();
       renderBenchmarks();
       renderBriefingSection();
@@ -427,7 +1346,20 @@
       renderMacroTrackers();
       calculateGoldEfficiency();
       switchTab('briefing');
-      lucide.createIcons();
+
+      // Drag & Drop CSV support
+      const dz = document.getElementById('csvDropZone');
+      if (dz) {
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('border-emerald-500'); });
+        dz.addEventListener('dragleave', () => { dz.classList.remove('border-emerald-500'); });
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dz.classList.remove('border-emerald-500');
+          if (e.dataTransfer.files[0]) handleCsvFile(e.dataTransfer.files[0]);
+        });
+      }
+
+      safeIcons();
     });
   </script>
 </body>
