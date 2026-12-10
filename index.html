@@ -101,6 +101,12 @@
             <span id="headerPortfolioPnl" class="font-mono text-emerald-400">(+1.07%)</span>
           </div>
 
+          <button onclick="openAiSettingsModal()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-200 hover:bg-slate-800 border border-slate-700 transition active:scale-95" title="Configure Gemini API Key">
+            <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span class="hidden sm:inline">AI Key</span>
+          </button>
+
           <button onclick="openInstallModal()" class="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 transition active:scale-95">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
             <span>Install App</span>
@@ -150,20 +156,30 @@
 
       <!-- AI Morning Briefing Card -->
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 shadow-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
-              <h2 class="text-base font-bold text-white">AI Morning Briefing Command Center</h2>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Synthesizes your 18 holdings, trailing stops, index levels &amp; all active macro trackers.</p>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white">AI Morning Briefing</h2>
+              <p class="text-xs text-slate-400">Synthesizes your 18 holdings, trailing stops &amp; active macro trackers</p>
+            </div>
           </div>
-
-          <button id="generateBriefingBtn" onclick="generateDailyBriefing()" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition active:scale-95 shrink-0">
-            <i data-lucide="zap" class="w-4 h-4"></i>
-            <span>Generate Daily AI Briefing</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="generateBriefingBtn" onclick="generateDailyBriefing()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition active:scale-95">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Generate Daily AI Briefing</span>
+            </button>
+            <button onclick="runInstantLocalBriefing()" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition active:scale-95" title="Zero-API Instant Local Analysis">
+              <i data-lucide="cpu" class="w-4 h-4 text-sky-400"></i>
+              <span>Instant Local</span>
+            </button>
+          </div>
         </div>
+
+        <!-- Inline AI Auth / Fallback Alert Slot -->
+        <div id="briefingAlertSlot" class="hidden"></div>
 
         <!-- Briefing History Selector -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -455,203 +471,251 @@
     </div>
   </div>
 
+  <!-- Modal: AI Settings (Free Gemini API Key) -->
+  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/80 backdrop-blur-sm sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl md:rounded-2xl bg-slate-900 border-t md:border border-slate-800 p-5 pb-8 md:pb-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-slate-700 mx-auto md:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">AI Engine Settings</h3>
+            <p id="aiModeLabel" class="text-[11px] text-slate-400">Mode: Preview / Auto</p>
+          </div>
+        </div>
+        <button onclick="closeAiSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Google Gemini API Key (Stored Locally)</label>
+          <div class="relative">
+            <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" class="w-full min-h-[44px] pl-3 pr-10 py-2 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+            <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white" title="Show/Hide Key">
+              <i id="apiKeyEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="apiKeyTestStatus" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+
+        <div class="flex items-center gap-2">
+          <button id="saveTestKeyBtn" onclick="saveAndTestApiKey()" class="flex-1 min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition active:scale-95">Save &amp; Test Key</button>
+          <button onclick="clearApiKey()" class="min-h-[44px] py-2.5 px-3.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-rose-400 border border-slate-800 text-xs font-semibold transition">Clear</button>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs text-slate-300">
+          <p class="font-bold text-white">How to get a free Gemini API key (30 seconds):</p>
+          <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-400 leading-relaxed">
+            <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-medium">aistudio.google.com/apikey</a> and sign in with Google.</li>
+            <li>Click <strong>"Create API key"</strong> (Google AI Studio offers a generous free tier).</li>
+            <li>Paste the key above and tap <strong>Save &amp; Test Key</strong>. Your key stays 100% private in your device's <code class="font-mono text-slate-300">localStorage</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. SAFE STORAGE HELPER (NEVER THROWS IN SANDBOXED IFRAMES)
+    // 1. IFRAME-SAFE STORAGE & UTILITY HELPERS
     // =========================================================================
     const memoryStore = {};
+
     function safeGet(key, fallback) {
       try {
         const raw = window.localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
+        if (raw === null) return fallback;
+        return JSON.parse(raw);
       } catch (e) {
-        return memoryStore[key] !== undefined ? memoryStore[key] : fallback;
+        return key in memoryStore ? memoryStore[key] : fallback;
       }
     }
+
     function safeSet(key, value) {
       memoryStore[key] = value;
       try {
         window.localStorage.setItem(key, JSON.stringify(value));
       } catch (e) {
-        // Fallback already stored in memoryStore
+        // Fallback to in-memory storage when sandboxed
       }
     }
+
     function safeIcons() {
       try {
-        if (typeof lucide !== 'undefined' && lucide.createIcons) {
-          lucide.createIcons();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
         }
       } catch (e) {}
     }
 
-    // =========================================================================
-    // 2. DEFAULT DATA (EXACT 18 ZERODHA HOLDINGS, BENCHMARKS & 10 MACRO TRACKERS)
-    // =========================================================================
-    const DEFAULT_HOLDINGS = [
-      { instrument: 'NIFTYBEES', qty: 74, avg: 278.21, ltp: 295.05, sl: null, category: 'ETF' },
-      { instrument: 'WAAREEENER', qty: 6, avg: 2993.33, ltp: 2409.15, sl: 2160, category: 'Direct Equity' },
-      { instrument: 'SYRMA', qty: 6, avg: 858.22, ltp: 1673.45, sl: 1540, category: 'Direct Equity' },
-      { instrument: 'INFRABEES', qty: 9, avg: 925.19, ltp: 972.19, sl: null, category: 'ETF' },
-      { instrument: 'TCS', qty: 3, avg: 3058.48, ltp: 2689.00, sl: null, category: 'Direct Equity' },
-      { instrument: 'EMBASSY', qty: 15, avg: 414.28, ltp: 431.27, sl: null, category: 'REIT' },
-      { instrument: 'AUTOBEES', qty: 21, avg: 258.15, ltp: 293.19, sl: null, category: 'ETF' },
-      { instrument: 'INFY', qty: 4, avg: 1826.85, ltp: 1230.20, sl: null, category: 'Direct Equity' },
-      { instrument: 'METALIETF', qty: 260, avg: 10.71, ltp: 11.96, sl: null, category: 'ETF' },
-      { instrument: 'FMCGIETF', qty: 50, avg: 60.08, ltp: 52.94, sl: null, category: 'ETF' },
-      { instrument: 'RELIANCE', qty: 2, avg: 1293.78, ltp: 1306.60, sl: null, category: 'Direct Equity' },
-      { instrument: 'PSUBNKIETF', qty: 20, avg: 89.50, ltp: 100.20, sl: null, category: 'ETF' },
-      { instrument: 'BANKBEES', qty: 2, avg: 587.73, ltp: 666.34, sl: null, category: 'ETF' },
-      { instrument: 'ANANTRAJ', qty: 2, avg: 548.85, ltp: 451.60, sl: null, category: 'Direct Equity' },
-      { instrument: 'GROWW', qty: 2, avg: 152.76, ltp: 234.02, sl: 215, category: 'Direct Equity' },
-      { instrument: 'BEL', qty: 1, avg: 410.60, ltp: 416.10, sl: null, category: 'Direct Equity' },
-      { instrument: 'URBANCO', qty: 2, avg: 131.40, ltp: 188.53, sl: 179, category: 'Direct Equity' },
-      { instrument: 'ITBEES', qty: 1, avg: 44.13, ltp: 38.62, sl: null, category: 'ETF' }
-    ];
-
-    const DEFAULT_BENCHMARKS = [
-      { id: 'nifty', name: 'Nifty 50', level: 25963.35, change: '+0.11%', support: 25840, resistance: 26042 },
-      { id: 'sensex', name: 'Sensex', level: 84512.45, change: '+0.13%', support: 84220, resistance: 84925 },
-      { id: 'banknifty', name: 'Bank Nifty', level: 64100.00, change: '+0.22%', support: 63900, resistance: 64400 }
-    ];
-
-    const DEFAULT_MACROS = [
-      { id: 'brent', name: 'Brent Crude', value: '$90.06/bbl', change: '-1.16%', category: 'Commodities', notes: '2-week low; tailwind for OMCs, paints & domestic inflation', custom: false },
-      { id: 'wti', name: 'WTI Crude', value: '$82.29/bbl', change: '-0.85%', category: 'Commodities', notes: 'US API inventory build keeping oil capped', custom: false },
-      { id: 'niftype', name: 'Nifty 50 P/E', value: '21.15x', change: 'Fair Zone', category: 'Valuation', notes: '9% below 10-yr median (23.23x); supports staggered SIPs', custom: false },
-      { id: 'gold24', name: 'Bengaluru 24K Gold', value: '₹1,31,010/10g', change: '-0.01%', category: 'Commodities', notes: 'Use Gold ETFs to avoid 17–25% physical GST & making friction', custom: false },
-      { id: 'gold22', name: 'Bengaluru 22K Gold', value: '₹1,20,090/10g', change: 'Flat', category: 'Commodities', notes: 'Retail jewellery benchmark ex-GST', custom: false },
-      { id: 'silver', name: 'Bengaluru Silver', value: '₹1,65,185/kg', change: '+2.89%', category: 'Commodities', notes: 'Sharp rebound alongside industrial metals', custom: false },
-      { id: 'usdinr', name: 'USD / INR', value: '₹92.51', change: '+10p', category: 'FX & Flows', notes: 'Stable 92.20–93.10 band despite US Fed 25-bps hike', custom: false },
-      { id: 'fedrate', name: 'US Fed Rate', value: '4.00%–4.25%', change: '+25 bps', category: 'Macro Policy', notes: 'Unanimous 12–0 hike; largely priced in by global equities', custom: false },
-      { id: 'rbirepo', name: 'RBI Repo Rate', value: '6.00%', change: 'Tightened', category: 'Macro Policy', notes: 'FY27 CPI revised to 5.2%; watch rate-sensitive realty/autos', custom: false },
-      { id: 'fiidii', name: 'FII/DII & India VIX', value: 'FII +₹3,412 Cr | VIX 14.44', change: 'Calm', category: 'FX & Flows', notes: 'FIIs flipped net buyers; low VIX supports steady trend', custom: false }
-    ];
-
-    const DEFAULT_BRIEFING = {
-      id: 'init-dec10',
-      date: 'Thu, Dec 10, 2026 • 08:30 AM IST',
-      content: `### 1. Macro Pulse & Overnight Catalysts
-- **US Fed FOMC:** Delivered an expected **25-bps rate hike (4.00%–4.25%)** in a 12–0 vote. Because it was 95% priced in, global equities and USD/INR (**₹92.51**) absorbed the move calmly.
-- **Crude Oil Relief:** Brent dipped near **$90.06/bbl** (WTI **$82.29/bbl**), providing a strong margin cushion for domestic OMCs, paints, and inflation.
-- **Valuation & Flows:** Nifty 50 P/E sits at a fair **21.15x** while FIIs turned net buyers (**+₹3,412 Cr**) with India VIX calm at **14.44**.
-
-### 2. NSE Index Playbook
-- **Nifty 50 (25,963.35):** Defending **25,840** keeps bulls positioned to clear **26,042**; avoid chasing opening spikes on expiry day.
-- **Sensex (84,512.45) & Bank Nifty (64,100):** Watch **84,220** and **63,900** as key intraday floors.
-
-### 3. Portfolio & Trailing Stop-Loss Watch
-- **URBANCO (LTP ₹188.53 | +43.5%):** Trading well above your ₹131.40 cost and the ₹156 QIP floor. Hold with a strict trailing stop at **₹179.00**.
-- **SYRMA (LTP ₹1,673.45 | +95.0%):** Nomura Buy (₹1,940 target) and defence subsidiary launch support momentum. Enforce your **₹1,540** trailing stop.
-- **WAAREEENER (LTP ₹2,409.15 | -19.5%):** Largest single-stock weight (15.3%). Avoid averaging down until it reclaims ₹2,550; hard support sits at **₹2,160**.
-- **Gold Hedge Gap:** You currently hold **0% Gold ETFs** vs. your 10–15% target. Use Gold ETFs rather than physical gold (~₹1.31L/10g + 17–25% friction) to build a low-cost volatility buffer.`
-    };
-
-    // State
-    let holdings = safeGet('dp_holdings_v2', DEFAULT_HOLDINGS);
-    let benchmarks = safeGet('dp_benchmarks_v2', DEFAULT_BENCHMARKS);
-    let macros = safeGet('dp_macros_v2', DEFAULT_MACROS);
-    let briefings = safeGet('dp_briefings_v2', [DEFAULT_BRIEFING]);
-    let activeBriefingId = briefings[0]?.id || DEFAULT_BRIEFING.id;
-    let activeCategoryFilter = 'ALL';
-    let deferredInstallPrompt = null;
-    let allocationChartInst = null;
-    let pnlChartInst = null;
-
-    // =========================================================================
-    // 3. FORMATTING & COMPUTATION HELPERS
-    // =========================================================================
     function formatINR(num) {
       const n = Number(num) || 0;
-      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function enrichHolding(h) {
-      const invested = h.qty * h.avg;
-      const curVal = h.qty * h.ltp;
-      const pnl = curVal - invested;
-      const netChg = invested > 0 ? (pnl / invested) * 100 : 0;
-      return { ...h, invested, curVal, pnl, netChg };
-    }
-
-    function getSLBadge(h) {
-      if (!h.sl || h.sl <= 0) return { label: 'No SL', cls: 'bg-slate-800 text-slate-400' };
-      const distPct = ((h.ltp - h.sl) / h.ltp) * 100;
-      if (distPct <= 0) return { label: 'SL Hit!', cls: 'bg-rose-500/20 text-rose-400 border border-rose-500/30' };
-      if (distPct <= 5) return { label: `${distPct.toFixed(1)}% away`, cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' };
-      return { label: `${distPct.toFixed(1)}% safe`, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' };
+      const sign = n < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function showToast(msg) {
       const container = document.getElementById('toastContainer');
       if (!container) return;
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-xs font-medium text-white shadow-xl';
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900/95 border border-emerald-500/40 text-xs font-semibold text-emerald-300 shadow-xl backdrop-blur-md tab-animate';
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 3000);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
     function renderMarkdown(md) {
       if (!md) return '';
-      let html = md
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/^\s*[-*] (.*$)/gim, '<li>$1</li>');
-      html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
-      html = html.replace(/\n{2,}/g, '<br/>');
+      const lines = String(md).split('\n');
+      let html = '';
+      let inList = false;
+
+      const formatInline = (text) => {
+        return escapeHtml(text)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="font-mono text-emerald-300 bg-slate-900 px-1 py-0.5 rounded">$1</code>');
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (inList) { html += '</ul>'; inList = false; }
+          continue;
+        }
+        if (line.startsWith('### ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h3>${formatInline(line.slice(4))}</h3>`;
+        } else if (line.startsWith('## ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h2>${formatInline(line.slice(3))}</h2>`;
+        } else if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${formatInline(line.slice(2))}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
       return html;
     }
 
     // =========================================================================
-    // 4. NAVIGATION & PWA MANIFEST (DEFENSIVE TRY/CATCH)
+    // 2. DEFAULT DATA (18 ZERODHA HOLDINGS, 10 MACRO TRACKERS, BENCHMARKS)
     // =========================================================================
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => {
-        p.classList.add('hidden');
-        p.classList.remove('tab-animate');
-      });
-      const panel = document.getElementById(`tab-${tabId}`);
-      if (panel) {
-        panel.classList.remove('hidden');
-        panel.classList.add('tab-animate');
-      }
+    const DEFAULT_HOLDINGS = [
+      { instrument: 'ANANTRAJ', qty: 2, avg: 548.85, ltp: 451.60, sl: null, category: 'Direct Equity' },
+      { instrument: 'AUTOBEES', qty: 21, avg: 258.15, ltp: 293.19, sl: null, category: 'ETF' },
+      { instrument: 'BANKBEES', qty: 2, avg: 587.73, ltp: 666.34, sl: null, category: 'ETF' },
+      { instrument: 'BEL', qty: 1, avg: 410.60, ltp: 416.10, sl: null, category: 'Direct Equity' },
+      { instrument: 'EMBASSY', qty: 15, avg: 414.28, ltp: 431.27, sl: null, category: 'REIT' },
+      { instrument: 'FMCGIETF', qty: 50, avg: 60.08, ltp: 52.94, sl: null, category: 'ETF' },
+      { instrument: 'GROWW', qty: 2, avg: 152.76, ltp: 234.02, sl: 215, category: 'Direct Equity' },
+      { instrument: 'INFRABEES', qty: 9, avg: 925.19, ltp: 972.19, sl: null, category: 'ETF' },
+      { instrument: 'INFY', qty: 4, avg: 1826.85, ltp: 1230.20, sl: null, category: 'Direct Equity' },
+      { instrument: 'ITBEES', qty: 1, avg: 44.13, ltp: 38.62, sl: null, category: 'ETF' },
+      { instrument: 'METALIETF', qty: 260, avg: 10.71, ltp: 11.96, sl: null, category: 'ETF' },
+      { instrument: 'NIFTYBEES', qty: 74, avg: 278.21, ltp: 295.05, sl: null, category: 'ETF' },
+      { instrument: 'PSUBNKIETF', qty: 20, avg: 89.50, ltp: 100.20, sl: null, category: 'ETF' },
+      { instrument: 'RELIANCE', qty: 2, avg: 1293.78, ltp: 1306.60, sl: null, category: 'Direct Equity' },
+      { instrument: 'SYRMA', qty: 6, avg: 858.22, ltp: 1673.45, sl: 1540, category: 'Direct Equity' },
+      { instrument: 'TCS', qty: 3, avg: 3058.48, ltp: 2689.00, sl: null, category: 'Direct Equity' },
+      { instrument: 'URBANCO', qty: 2, avg: 131.40, ltp: 188.53, sl: 180, category: 'Direct Equity' },
+      { instrument: 'WAAREEENER', qty: 6, avg: 2993.33, ltp: 2409.15, sl: 2160, category: 'Direct Equity' }
+    ];
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabId;
-        btn.className = active
-          ? 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-          : 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-slate-900 hover:text-white border border-transparent';
-      });
+    const DEFAULT_BENCHMARKS = [
+      { id: 'nifty', name: 'Nifty 50', level: '25,963.35', change: '+0.11%', support: '25,800', resistance: '26,150' },
+      { id: 'sensex', name: 'BSE Sensex', level: '84,512.45', change: '+0.13%', support: '84,220', resistance: '85,021' },
+      { id: 'banknifty', name: 'Bank Nifty', level: '64,100.00', change: '+0.22%', support: '63,900', resistance: '64,800' }
+    ];
 
-      document.querySelectorAll('.mob-tab-btn').forEach(btn => {
-        const active = btn.dataset.mobTab === tabId;
-        const pill = btn.querySelector('.mob-pill');
-        btn.className = active
-          ? 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] transition text-emerald-400'
-          : 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] transition text-slate-400';
-        if (pill) {
-          pill.className = active
-            ? 'mob-pill px-3.5 py-1 rounded-full transition bg-emerald-500/15 text-emerald-400'
-            : 'mob-pill px-3.5 py-1 rounded-full transition bg-transparent';
-        }
-      });
+    const DEFAULT_MACROS = [
+      { id: 'brent', name: 'Brent Crude Oil', value: '$89.95/bbl', change: '-1.16%', category: 'Commodities', notes: 'Below $90 supports OMC, paint & aviation margins.' },
+      { id: 'wti', name: 'WTI Crude Oil', value: '$82.15/bbl', change: '-0.85%', category: 'Commodities', notes: 'US inventory build (+2.36M bbl) eases energy pressure.' },
+      { id: 'niftype', name: 'Nifty 50 P/E Ratio', value: '21.15x', change: 'Fair Value', category: 'Valuation', notes: '9% below 10-yr median (23.23x). Supports staggered SIPs.' },
+      { id: 'gold24', name: 'Bengaluru 24K Gold', value: '₹1,31,010/10g', change: 'Flat', category: 'Commodities', notes: 'Use Gold ETFs to avoid 17–25% GST & making friction.' },
+      { id: 'silver', name: 'Bengaluru Silver (999)', value: '₹1,65,050/kg', change: '+2.89%', category: 'Commodities', notes: 'Industrial & precious metal rebound post-Fed.' },
+      { id: 'usdinr', name: 'USD / INR Spot', value: '₹92.51', change: '-0.04%', category: 'FX & Flows', notes: 'Stable inside 92.20–93.10 band despite Fed hike.' },
+      { id: 'fedrate', name: 'US Fed Funds Rate', value: '4.00%–4.25%', change: '+25 bps', category: 'Macro Policy', notes: 'Unanimous 12–0 hike; fully priced in by global equities.' },
+      { id: 'rbirate', name: 'RBI Repo Rate', value: '6.00%', change: 'Tightened', category: 'Macro Policy', notes: 'FY27 CPI projection at 5.2%; watch rate-sensitive realty.' },
+      { id: 'fiidii', name: 'FII / DII Cash Flow', value: 'FII +₹3,412 Cr', change: 'Net Buyers', category: 'FX & Flows', notes: 'FIIs flipped back to net buyers; DIIs -₹654 Cr.' },
+      { id: 'vix', name: 'India VIX', value: '14.44', change: 'Calm', category: 'Valuation', notes: 'Low volatility environment ahead of weekly expiry.' }
+    ];
 
-      if (tabId === 'analytics') {
-        renderRiskAudit();
-        renderAnalyticsCharts();
+    const DEFAULT_BRIEFINGS = [
+      {
+        id: 'default-dec10',
+        date: 'Thu, 10 Dec • Pre-Loaded',
+        content: `### 1. 4-Metric Macro Synthesis
+- **Crude Oil:** Brent dipping below **$90/bbl** ($89.95) is a strong margin tailwind for domestic autos, OMCs, and paints.
+- **Nifty 50 P/E (21.15x):** Fairly valued ~9% below its 10-year median (23.23x), favoring disciplined SIPs over chasing gap-ups.
+- **Gold & Silver (Bengaluru):** 24K Gold holds near **₹1,31,010/10g** while Silver jumped +2.89% to **₹1,65,050/kg**. Route any bullion hedge strictly through **Gold ETFs** to save 17–25% in physical GST & making charges.
+- **USD/INR (₹92.51):** Resilient despite the US Fed's expected 25-bps hike to 4.00%–4.25%.
+
+### 2. NSE Benchmark Strategy
+- **Nifty 50 (25,963):** Immediate Put-writing support at **25,800–25,840**; overhead hurdle at **26,042–26,150**.
+- **Sensex (84,512):** Support at **84,220**; resistance at **84,925–85,021**.
+
+### 3. Portfolio & Trailing Stop-Loss Watch
+- **SYRMA (+95.0%):** Trail stop-loss at **₹1,540** following Nomura's ₹1,940 target initiation.
+- **URBANCO (+43.5%):** Holding firm near ₹188.53; keep protective stop at **₹180.00** above its ₹156 QIP anchor.
+- **WAAREEENER (-19.5%):** Avoid averaging down until it reclaims ₹2,550; hard structural watch at **₹2,160**.`
       }
-      if (tabId === 'macro') {
-        calculateGoldEfficiency();
-      }
-      safeIcons();
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let holdings = safeGet('dp_holdings_v2', DEFAULT_HOLDINGS);
+    let benchmarks = safeGet('dp_benchmarks_v2', DEFAULT_BENCHMARKS);
+    let macros = safeGet('dp_macros_v2', DEFAULT_MACROS);
+    let briefings = safeGet('dp_briefings_v2', DEFAULT_BRIEFINGS);
+    let activeBriefingId = briefings[0]?.id || null;
+    let activeCategoryFilter = 'ALL';
+    let deferredInstallPrompt = null;
+    let allocationChartInst = null;
+    let pnlChartInst = null;
+
+    function inferCategory(ticker) {
+      const t = String(ticker || '').toUpperCase();
+      if (t.includes('BEES') || t.includes('IETF') || t.includes('ETF')) return 'ETF';
+      if (t.includes('EMBASSY') || t.includes('MINDSPACE') || t.includes('BIRET') || t.includes('REIT')) return 'REIT';
+      return 'Direct Equity';
     }
 
+    function enrichHolding(h) {
+      const qty = Number(h.qty) || 0;
+      const avg = Number(h.avg) || 0;
+      const ltp = Number(h.ltp) || 0;
+      const invested = qty * avg;
+      const curVal = qty * ltp;
+      const pnl = curVal - invested;
+      const netChg = invested > 0 ? (pnl / invested) * 100 : 0;
+      return { ...h, qty, avg, ltp, invested, curVal, pnl, netChg, category: h.category || inferCategory(h.instrument) };
+    }
+
+    // =========================================================================
+    // 4. PWA MANIFEST & INSTALL HANDLERS
+    // =========================================================================
     function initPWA() {
       try {
         const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M96 320l88-88 64 56 104-128 64 48' fill='none' stroke='%2310b981' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='416' cy='208' r='22' fill='%23f59e0b'/%3E%3C/svg%3E";
@@ -662,32 +726,19 @@
           display: 'standalone',
           background_color: '#0f172a',
           theme_color: '#0f172a',
-          icons: [{ src: iconSvg, sizes: '512x512', type: 'image/svg+xml' }]
+          icons: [{ src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const link = document.createElement('link');
         link.rel = 'manifest';
         link.href = URL.createObjectURL(blob);
         document.head.appendChild(link);
-      } catch (e) {}
 
-      try {
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           deferredInstallPrompt = e;
-          const btn = document.getElementById('nativeInstallBtn');
-          if (btn) btn.classList.remove('hidden');
+          document.getElementById('nativeInstallBtn')?.classList.remove('hidden');
         });
-      } catch (e) {}
-    }
-
-    async function triggerNativeInstall() {
-      try {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        closeInstallModal();
       } catch (e) {}
     }
 
@@ -696,60 +747,101 @@
       m.classList.remove('hidden'); m.classList.add('flex');
       safeIcons();
     }
+
     function closeInstallModal() {
       const m = document.getElementById('installModal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('nativeInstallBtn')?.classList.add('hidden');
+        closeInstallModal();
+      } catch (e) {}
+    }
+
     // =========================================================================
-    // 5. TAB 1 RENDERING: TOP MACRO STRIP, BENCHMARKS & BRIEFING
+    // 5. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('tab-animate');
+      });
+      const target = document.getElementById('tab-' + tabId);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.add('tab-animate');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition'
+          : 'tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent transition';
+      });
+
+      document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+        const active = btn.dataset.mobTab === tabId;
+        const pill = btn.querySelector('.mob-pill');
+        btn.className = active
+          ? 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] text-emerald-400 transition'
+          : 'mob-tab-btn flex flex-col items-center justify-center gap-1 min-h-[44px] text-slate-400 transition';
+        if (pill) {
+          pill.className = active
+            ? 'mob-pill px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 transition'
+            : 'mob-pill px-3.5 py-1 rounded-full bg-transparent text-slate-400 transition';
+        }
+      });
+
+      if (tabId === 'analytics') {
+        renderRiskAudit();
+        setTimeout(renderAnalyticsCharts, 60);
+      }
+      safeIcons();
+    }
+
+    // =========================================================================
+    // 6. TAB 1 RENDERING: MACRO STRIP, BENCHMARKS & BRIEFING ARCHIVE
     // =========================================================================
     function renderTopMacroStrip() {
-      const brent = macros.find(m => m.id === 'brent')?.value || '$90.06/bbl';
-      const wti = macros.find(m => m.id === 'wti')?.value || '$82.29/bbl';
-      const pe = macros.find(m => m.id === 'niftype')?.value || '21.15x';
-      const gold = macros.find(m => m.id === 'gold24')?.value || '₹1,31,010/10g';
-      const silver = macros.find(m => m.id === 'silver')?.value || '₹1,65,185/kg';
-      const fx = macros.find(m => m.id === 'usdinr')?.value || '₹92.51';
-
-      const cards = [
-        { label: 'Crude Oil', val: `Brent ${brent}`, sub: `WTI ${wti}`, color: 'text-emerald-400', icon: 'droplet' },
-        { label: 'Nifty 50 P/E', val: pe, sub: 'Fair Zone (10Y Med: 23.2x)', color: 'text-sky-400', icon: 'bar-chart-2' },
-        { label: 'BLR Gold & Silver', val: `24K ${gold}`, sub: `Silver ${silver}`, color: 'text-amber-400', icon: 'coins' },
-        { label: 'USD / INR', val: fx, sub: 'Stable post-Fed 25bps hike', color: 'text-indigo-400', icon: 'indian-rupee' }
-      ];
-
-      document.getElementById('topMacroStrip').innerHTML = cards.map(c => `
+      const stripIds = ['brent', 'niftype', 'gold24', 'usdinr'];
+      const items = stripIds.map(id => macros.find(m => m.id === id)).filter(Boolean);
+      const el = document.getElementById('topMacroStrip');
+      if (!el) return;
+      el.innerHTML = items.map(m => `
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${c.label}</span>
-            <i data-lucide="${c.icon}" class="w-4 h-4 ${c.color}"></i>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-medium text-slate-400 truncate">${escapeHtml(m.name)}</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-emerald-400 shrink-0">${escapeHtml(m.change || '—')}</span>
           </div>
-          <p class="font-mono text-sm sm:text-base font-bold text-white truncate">${c.val}</p>
-          <p class="text-[11px] text-slate-400 truncate">${c.sub}</p>
+          <p class="font-mono text-sm sm:text-base font-bold text-white truncate">${escapeHtml(m.value)}</p>
         </div>
       `).join('');
     }
 
     function renderBenchmarks() {
-      document.getElementById('benchmarksGrid').innerHTML = benchmarks.map(b => `
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-bold text-white">${b.name}</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-400">${b.change}</span>
+      const el = document.getElementById('benchmarksGrid');
+      if (!el) return;
+      el.innerHTML = benchmarks.map(b => `
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white">${escapeHtml(b.name)}</span>
+            <input type="text" value="${escapeHtml(b.change)}" onchange="updateBenchmark('${b.id}','change',this.value)" class="w-20 text-right font-mono text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[10px] uppercase text-slate-500 mb-1">Level</label>
-              <input type="number" step="0.05" value="${b.level}" onchange="updateBenchmark('${b.id}','level',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          <input type="text" value="${escapeHtml(b.level)}" onchange="updateBenchmark('${b.id}','level',this.value)" class="w-full font-mono text-xl font-bold text-white bg-transparent border-b border-transparent hover:border-slate-700 focus:border-emerald-500 focus:outline-none pb-0.5" />
+          <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+            <div class="bg-slate-950 rounded-xl px-2.5 py-1.5 border border-slate-800">
+              <span class="text-slate-500 block text-[10px]">Support</span>
+              <input type="text" value="${escapeHtml(b.support)}" onchange="updateBenchmark('${b.id}','support',this.value)" class="w-full font-mono font-semibold text-emerald-400 bg-transparent focus:outline-none" />
             </div>
-            <div>
-              <label class="block text-[10px] uppercase text-slate-500 mb-1">Support</label>
-              <input type="number" step="1" value="${b.support}" onchange="updateBenchmark('${b.id}','support',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[10px] uppercase text-slate-500 mb-1">Resistance</label>
-              <input type="number" step="1" value="${b.resistance}" onchange="updateBenchmark('${b.id}','resistance',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-rose-400 focus:outline-none focus:ring-1 focus:ring-rose-500" />
+            <div class="bg-slate-950 rounded-xl px-2.5 py-1.5 border border-slate-800">
+              <span class="text-slate-500 block text-[10px]">Resistance</span>
+              <input type="text" value="${escapeHtml(b.resistance)}" onchange="updateBenchmark('${b.id}','resistance',this.value)" class="w-full font-mono font-semibold text-rose-400 bg-transparent focus:outline-none" />
             </div>
           </div>
         </div>
@@ -757,25 +849,31 @@
     }
 
     function updateBenchmark(id, field, val) {
-      const num = parseFloat(val);
-      if (isNaN(num)) return;
-      benchmarks = benchmarks.map(b => b.id === id ? { ...b, [field]: num } : b);
+      const b = benchmarks.find(x => x.id === id);
+      if (!b) return;
+      b[field] = val.trim();
       safeSet('dp_benchmarks_v2', benchmarks);
-      showToast('Index level updated');
+      showToast(`${b.name} updated`);
     }
 
     function renderBriefingSection() {
-      const pills = document.getElementById('briefingHistoryPills');
-      pills.innerHTML = briefings.map(b => {
-        const active = b.id === activeBriefingId;
-        return `<button onclick="selectBriefing('${b.id}')" class="px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition ${active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-950 text-slate-400 border border-slate-800'}">${b.date.split('•')[0].trim()}</button>`;
-      }).join('');
+      const pillsEl = document.getElementById('briefingHistoryPills');
+      const contentEl = document.getElementById('briefingContent');
+      const tsEl = document.getElementById('briefingTimestamp');
+      if (!briefings.length) return;
 
       const active = briefings.find(b => b.id === activeBriefingId) || briefings[0];
-      if (active) {
-        document.getElementById('briefingTimestamp').textContent = active.date;
-        document.getElementById('briefingContent').innerHTML = renderMarkdown(active.content);
+      activeBriefingId = active.id;
+
+      if (pillsEl) {
+        pillsEl.innerHTML = briefings.map(b => `
+          <button onclick="selectBriefing('${b.id}')" class="px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition ${b.id === active.id ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+            ${escapeHtml(b.date)}
+          </button>
+        `).join('');
       }
+      if (tsEl) tsEl.textContent = active.date;
+      if (contentEl) contentEl.innerHTML = renderMarkdown(active.content);
     }
 
     function selectBriefing(id) {
@@ -784,7 +882,7 @@
     }
 
     // =========================================================================
-    // 6. TAB 2 RENDERING: PORTFOLIO KPIs, CSV SYNC & HOLDINGS
+    // 7. TAB 2 RENDERING: PORTFOLIO KPI, HOLDINGS CARDS/TABLE & CSV SYNC
     // =========================================================================
     function renderPortfolioKPIs() {
       const enriched = holdings.map(enrichHolding);
@@ -794,26 +892,31 @@
       const totalPct = totalInv > 0 ? (totalPnl / totalInv) * 100 : 0;
       const isPos = totalPnl >= 0;
 
-      document.getElementById('headerPortfolioVal').textContent = formatINR(totalCur);
+      const hdrVal = document.getElementById('headerPortfolioVal');
       const hdrPnl = document.getElementById('headerPortfolioPnl');
-      hdrPnl.textContent = `(${isPos ? '+' : ''}${totalPct.toFixed(2)}%)`;
-      hdrPnl.className = `font-mono ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
+      if (hdrVal) hdrVal.textContent = formatINR(totalCur);
+      if (hdrPnl) {
+        hdrPnl.textContent = `(${isPos ? '+' : ''}${totalPct.toFixed(2)}%)`;
+        hdrPnl.className = `font-mono ${isPos ? 'text-emerald-400' : 'text-rose-400'}`;
+      }
 
-      document.getElementById('portfolioKpis').innerHTML = `
+      const kpiEl = document.getElementById('portfolioKpis');
+      if (!kpiEl) return;
+      kpiEl.innerHTML = `
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
           <p class="text-[11px] uppercase tracking-wider text-slate-400">Total Invested</p>
-          <p class="font-mono text-xl font-bold text-white mt-1">${formatINR(totalInv)}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">${holdings.length} active positions</p>
+          <p class="font-mono text-lg sm:text-xl font-bold text-white mt-1">${formatINR(totalInv)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${enriched.length} active instruments</p>
         </div>
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
           <p class="text-[11px] uppercase tracking-wider text-slate-400">Current Value</p>
-          <p class="font-mono text-xl font-bold text-white mt-1">${formatINR(totalCur)}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Live editable LTP</p>
+          <p class="font-mono text-lg sm:text-xl font-bold text-white mt-1">${formatINR(totalCur)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Live editable LTP valuations</p>
         </div>
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-          <p class="text-[11px] uppercase tracking-wider text-slate-400">Total Unrealized P&amp;L</p>
-          <p class="font-mono text-xl font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'} mt-1">${isPos ? '+' : ''}${formatINR(totalPnl)}</p>
-          <p class="text-[11px] font-mono ${isPos ? 'text-emerald-400/80' : 'text-rose-400/80'} mt-0.5">${isPos ? '+' : ''}${totalPct.toFixed(2)}% overall return</p>
+        <div class="rounded-2xl bg-slate-900 border ${isPos ? 'border-emerald-500/30' : 'border-rose-500/30'} p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">Unrealized P&amp;L</p>
+          <p class="font-mono text-lg sm:text-xl font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'} mt-1">${isPos ? '+' : ''}${formatINR(totalPnl)}</p>
+          <p class="font-mono text-xs ${isPos ? 'text-emerald-400/90' : 'text-rose-400/90'} mt-0.5">${isPos ? '+' : ''}${totalPct.toFixed(2)}% overall</p>
         </div>
       `;
     }
@@ -823,151 +926,151 @@
       document.querySelectorAll('.cat-pill').forEach(btn => {
         const active = btn.dataset.cat === cat;
         btn.className = active
-          ? 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition bg-emerald-600 text-white'
-          : 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition bg-slate-950 text-slate-400 border border-slate-800';
+          ? 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition'
+          : 'cat-pill min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-950 text-slate-400 border border-slate-800 hover:text-white transition';
       });
       renderHoldings();
     }
 
     function renderHoldings() {
-      const q = (document.getElementById('holdingsSearch')?.value || '').trim().toLowerCase();
-      const sortVal = document.getElementById('sortHoldings')?.value || 'curVal-desc';
-      const [field, dir] = sortVal.split('-');
+      const q = (document.getElementById('holdingsSearch')?.value || '').trim().toUpperCase();
+      const sortMode = document.getElementById('sortHoldings')?.value || 'curVal-desc';
 
       let list = holdings.map(enrichHolding).filter(h => {
-        const matchQ = h.instrument.toLowerCase().includes(q) || h.category.toLowerCase().includes(q);
-        const matchCat = activeCategoryFilter === 'ALL' || h.category === activeCategoryFilter;
-        return matchQ && matchCat;
+        if (activeCategoryFilter !== 'ALL' && h.category !== activeCategoryFilter) return false;
+        if (q && !h.instrument.toUpperCase().includes(q)) return false;
+        return true;
       });
 
       list.sort((a, b) => {
-        if (field === 'instrument') return dir === 'asc' ? a.instrument.localeCompare(b.instrument) : b.instrument.localeCompare(a.instrument);
-        return dir === 'asc' ? a[field] - b[field] : b[field] - a[field];
+        if (sortMode === 'curVal-desc') return b.curVal - a.curVal;
+        if (sortMode === 'pnl-desc') return b.pnl - a.pnl;
+        if (sortMode === 'pnl-asc') return a.pnl - b.pnl;
+        if (sortMode === 'netChg-desc') return b.netChg - a.netChg;
+        return a.instrument.localeCompare(b.instrument);
       });
 
-      const mobileEl = document.getElementById('holdingsMobileCards');
-      const tableEl = document.getElementById('holdingsTableBody');
-
-      if (!list.length) {
-        mobileEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No holdings match your search.</div>`;
-        tableEl.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-xs text-slate-500">No holdings match your search.</td></tr>`;
-        return;
+      // Desktop Table
+      const tbody = document.getElementById('holdingsTableBody');
+      if (tbody) {
+        tbody.innerHTML = list.map(h => {
+          const isPos = h.pnl >= 0;
+          const slDist = h.sl ? (((h.ltp - h.sl) / h.ltp) * 100) : null;
+          const slBadge = slDist !== null
+            ? (slDist <= 0
+              ? `<span class="block text-[10px] text-rose-400 font-semibold">TRIGGERED</span>`
+              : (slDist <= 5 ? `<span class="block text-[10px] text-amber-400">${slDist.toFixed(1)}% away</span>` : `<span class="block text-[10px] text-slate-500">${slDist.toFixed(1)}% away</span>`))
+            : '';
+          return `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4">
+                <div class="font-mono font-bold text-white">${escapeHtml(h.instrument)}</div>
+                <span class="text-[10px] text-slate-400">${escapeHtml(h.category)}</span>
+              </td>
+              <td class="py-3 px-3 text-right font-mono text-slate-300">${h.qty}</td>
+              <td class="py-3 px-3 text-right font-mono text-slate-400">${formatINR(h.avg)}</td>
+              <td class="py-3 px-3 text-right">
+                <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}','ltp',this.value)" class="w-24 text-right font-mono text-xs px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+              </td>
+              <td class="py-3 px-3 text-right font-mono font-semibold text-white">${formatINR(h.curVal)}</td>
+              <td class="py-3 px-3 text-right font-mono ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
+                <div class="font-semibold">${isPos ? '+' : ''}${formatINR(h.pnl)}</div>
+                <div class="text-[10px]">${isPos ? '+' : ''}${h.netChg.toFixed(2)}%</div>
+              </td>
+              <td class="py-3 px-3 text-right">
+                <input type="number" step="0.5" placeholder="Set SL" value="${h.sl !== null && h.sl !== undefined ? h.sl : ''}" onchange="updateHoldingField('${h.instrument}','sl',this.value)" class="w-20 text-right font-mono text-xs px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-300 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500" />
+                ${slBadge}
+              </td>
+              <td class="py-3 px-4 text-center">
+                <button onclick="askAiStock('${h.instrument}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-[11px] font-semibold border border-emerald-500/30 transition">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i> Ask AI
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
-      // Mobile Cards
-      mobileEl.innerHTML = list.map(h => {
-        const slBadge = getSLBadge(h);
-        const isPos = h.pnl >= 0;
-        return `
-          <div class="p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-mono font-bold text-sm text-white">${h.instrument}</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300">${h.category}</span>
+      // Mobile Vertical Stock Cards
+      const mobEl = document.getElementById('holdingsMobileCards');
+      if (mobEl) {
+        mobEl.innerHTML = list.map(h => {
+          const isPos = h.pnl >= 0;
+          const slDist = h.sl ? (((h.ltp - h.sl) / h.ltp) * 100) : null;
+          const slPill = slDist !== null
+            ? (slDist <= 0
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-400">SL Triggered</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-300">SL ${slDist.toFixed(1)}% away</span>`)
+            : '';
+          return `
+            <div class="p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-sm font-bold text-white">${escapeHtml(h.instrument)}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-slate-400">${escapeHtml(h.category)}</span>
+                    ${slPill}
+                  </div>
+                  <p class="text-[11px] font-mono text-slate-400 mt-0.5">Qty ${h.qty} • Avg ${formatINR(h.avg)}</p>
                 </div>
-                <p class="text-[11px] font-mono text-slate-400 mt-0.5">Qty ${h.qty} • Avg ${formatINR(h.avg)} • Val ${formatINR(h.curVal)}</p>
+                <div class="text-right font-mono">
+                  <div class="text-sm font-bold text-white">${formatINR(h.curVal)}</div>
+                  <div class="text-xs font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : ''}${formatINR(h.pnl)} (${isPos ? '+' : ''}${h.netChg.toFixed(1)}%)</div>
+                </div>
               </div>
-              <div class="text-right font-mono px-2.5 py-1 rounded-xl border ${isPos ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400' : 'bg-rose-500/10 border-rose-500/25 text-rose-400'}">
-                <div class="text-xs font-bold">${isPos ? '+' : ''}${formatINR(h.pnl)}</div>
-                <div class="text-[10px]">${isPos ? '+' : ''}${h.netChg.toFixed(2)}%</div>
+              <div class="grid grid-cols-3 gap-2 items-end">
+                <div>
+                  <label class="block text-[10px] text-slate-500 mb-0.5">LTP (₹)</label>
+                  <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}','ltp',this.value)" class="w-full min-h-[38px] px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-500 mb-0.5">Stop-Loss (₹)</label>
+                  <input type="number" step="0.5" placeholder="None" value="${h.sl !== null && h.sl !== undefined ? h.sl : ''}" onchange="updateHoldingField('${h.instrument}','sl',this.value)" class="w-full min-h-[38px] px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300" />
+                </div>
+                <button onclick="askAiStock('${h.instrument}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold flex items-center justify-center gap-1 active:scale-95">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ask AI
+                </button>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2 items-end">
-              <div>
-                <label class="block text-[10px] uppercase text-slate-500 mb-1">LTP (₹)</label>
-                <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}','ltp',this.value)" class="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
-              </div>
-              <div>
-                <label class="flex items-center justify-between text-[10px] uppercase text-slate-500 mb-1">
-                  <span>Stop</span>
-                  <span class="px-1.5 rounded-full text-[9px] font-semibold ${slBadge.cls}">${slBadge.label}</span>
-                </label>
-                <input type="number" step="0.5" value="${h.sl || ''}" placeholder="Set SL" onchange="updateHoldingField('${h.instrument}','sl',this.value)" class="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-500" />
-              </div>
-              <button onclick="askAiStock('${h.instrument}')" class="min-h-[40px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition active:scale-95">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span>Ask AI</span>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Desktop Table
-      tableEl.innerHTML = list.map(h => {
-        const slBadge = getSLBadge(h);
-        const isPos = h.pnl >= 0;
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4">
-              <div class="font-mono font-bold text-white">${h.instrument}</div>
-              <span class="text-[10px] text-slate-400">${h.category}</span>
-            </td>
-            <td class="py-3 px-3 text-right font-mono text-slate-300">${h.qty}</td>
-            <td class="py-3 px-3 text-right font-mono text-slate-400">${formatINR(h.avg)}</td>
-            <td class="py-3 px-3 text-right">
-              <input type="number" step="0.05" value="${h.ltp.toFixed(2)}" onchange="updateHoldingField('${h.instrument}','ltp',this.value)" class="w-24 text-right px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
-            </td>
-            <td class="py-3 px-3 text-right font-mono font-semibold text-white">${formatINR(h.curVal)}</td>
-            <td class="py-3 px-3 text-right font-mono ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
-              <div class="font-bold">${isPos ? '+' : ''}${formatINR(h.pnl)}</div>
-              <div class="text-[10px]">${isPos ? '+' : ''}${h.netChg.toFixed(2)}%</div>
-            </td>
-            <td class="py-3 px-3 text-right">
-              <div class="flex flex-col items-end gap-1">
-                <input type="number" step="0.5" value="${h.sl || ''}" placeholder="Set SL" onchange="updateHoldingField('${h.instrument}','sl',this.value)" class="w-24 text-right px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-500" />
-                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${slBadge.cls}">${slBadge.label}</span>
-              </div>
-            </td>
-            <td class="py-3 px-4 text-center">
-              <button onclick="askAiStock('${h.instrument}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold transition">
-                <i data-lucide="sparkles" class="w-3 h-3"></i> Ask AI
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
+          `;
+        }).join('');
+      }
       safeIcons();
     }
 
     function updateHoldingField(instrument, field, val) {
-      const num = val === '' ? null : parseFloat(val);
-      if (val !== '' && isNaN(num)) return;
-      holdings = holdings.map(h => h.instrument === instrument ? { ...h, [field]: num } : h);
+      const h = holdings.find(x => x.instrument === instrument);
+      if (!h) return;
+      if (field === 'sl') {
+        const parsed = parseFloat(val);
+        h.sl = isNaN(parsed) || parsed <= 0 ? null : parsed;
+      } else {
+        const parsed = parseFloat(val);
+        if (!isNaN(parsed) && parsed >= 0) h[field] = parsed;
+      }
       safeSet('dp_holdings_v2', holdings);
       renderPortfolioKPIs();
       renderHoldings();
       showToast(`${instrument} ${field.toUpperCase()} updated`);
     }
 
-    function resetDefaultHoldings() {
-      holdings = JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));
-      safeSet('dp_holdings_v2', holdings);
-      document.getElementById('csvDiffBanner').classList.add('hidden');
-      renderPortfolioKPIs();
-      renderHoldings();
-      showToast('Restored default 18 Zerodha holdings');
-    }
-
-    // Zerodha CSV Parser (preserves existing trailing stops)
     function handleCsvFile(file) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
-          if (lines.length < 2) { showToast('CSV appears empty'); return; }
-          const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+          const text = String(e.target.result || '').trim();
+          const rows = text.split(/\r?\n/).map(r => r.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
+          if (rows.length < 2) throw new Error('CSV appears empty.');
+
+          const headers = rows[0].map(h => h.toLowerCase());
           const idxInst = headers.findIndex(h => h.includes('instrument') || h.includes('symbol'));
           const idxQty = headers.findIndex(h => h.includes('qty'));
           const idxAvg = headers.findIndex(h => h.includes('avg'));
           const idxLtp = headers.findIndex(h => h.includes('ltp'));
 
           if (idxInst === -1 || idxQty === -1 || idxAvg === -1 || idxLtp === -1) {
-            showToast('Could not find Instrument, Qty., Avg. cost, LTP columns');
-            return;
+            throw new Error('Missing expected Zerodha columns (Instrument, Qty., Avg. cost, LTP).');
           }
 
           const oldMap = {};
@@ -976,70 +1079,88 @@
           const parsed = [];
           let added = 0, updated = 0;
 
-          for (let i = 1; i < lines.length; i++) {
-            const cols = lines[i].split(',').map(c => c.replace(/"/g, '').trim());
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
             const inst = (cols[idxInst] || '').toUpperCase();
-            const qty = parseFloat(cols[idxQty]);
-            const avg = parseFloat(cols[idxAvg]);
-            const ltp = parseFloat(cols[idxLtp]);
-            if (!inst || isNaN(qty) || isNaN(avg) || isNaN(ltp)) continue;
+            if (!inst) continue;
+            const qty = parseFloat(cols[idxQty]) || 0;
+            const avg = parseFloat(cols[idxAvg]) || 0;
+            const ltp = parseFloat(cols[idxLtp]) || 0;
+            if (qty <= 0) continue;
 
             const prev = oldMap[inst];
-            const category = prev ? prev.category : (inst.includes('BEES') || inst.includes('ETF') ? 'ETF' : (inst.includes('EMBASSY') || inst.includes('REIT') ? 'REIT' : 'Direct Equity'));
-            const sl = prev ? prev.sl : null;
-
             if (prev) updated++; else added++;
-            parsed.push({ instrument: inst, qty, avg, ltp, sl, category });
+            parsed.push({
+              instrument: inst,
+              qty,
+              avg,
+              ltp,
+              sl: prev ? prev.sl : null,
+              category: prev ? prev.category : inferCategory(inst)
+            });
           }
 
-          const newSet = new Set(parsed.map(p => p.instrument));
-          const removed = holdings.filter(h => !newSet.has(h.instrument)).length;
-
+          if (!parsed.length) throw new Error('No valid holdings rows found.');
+          const removed = Math.max(0, holdings.length - updated);
           holdings = parsed;
           safeSet('dp_holdings_v2', holdings);
-
-          const banner = document.getElementById('csvDiffBanner');
-          banner.textContent = `CSV Synced: ${parsed.length} holdings loaded (${added} new, ${updated} updated, ${removed} removed). Existing trailing stop-losses preserved.`;
-          banner.classList.remove('hidden');
-
           renderPortfolioKPIs();
           renderHoldings();
-          showToast('Zerodha CSV synced successfully');
+
+          const banner = document.getElementById('csvDiffBanner');
+          if (banner) {
+            banner.innerHTML = `<strong>CSV Synced (${escapeHtml(file.name)}):</strong> ${parsed.length} holdings loaded • ${updated} updated (trailing stops preserved), ${added} new, ${removed} exited.`;
+            banner.classList.remove('hidden');
+          }
+          showToast(`Synced ${parsed.length} holdings from CSV`);
         } catch (err) {
-          showToast('Error parsing CSV file');
+          showToast(`CSV Error: ${err.message}`);
         }
       };
       reader.readAsText(file);
     }
 
+    function resetDefaultHoldings() {
+      holdings = DEFAULT_HOLDINGS.map(x => ({ ...x }));
+      safeSet('dp_holdings_v2', holdings);
+      document.getElementById('csvDiffBanner')?.classList.add('hidden');
+      renderPortfolioKPIs();
+      renderHoldings();
+      showToast('Restored default 18 Zerodha holdings');
+    }
+
     // =========================================================================
-    // 7. TAB 3 RENDERING: MACRO TRACKERS & GOLD CALCULATOR
+    // 8. TAB 3 RENDERING: MACRO TRACKERS & BENGALURU GOLD CALCULATOR
     // =========================================================================
     function renderMacroTrackers() {
-      document.getElementById('macroTrackersGrid').innerHTML = macros.map(m => `
+      const el = document.getElementById('macroTrackersGrid');
+      if (!el) return;
+      el.innerHTML = macros.map(m => `
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">${m.category}</span>
-              <h3 class="text-sm font-bold text-white">${m.name}</h3>
+              <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">${escapeHtml(m.category)}</span>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(m.name)}</h3>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">${m.change || '—'}</span>
-              ${m.custom ? `<button onclick="deleteMacro('${m.id}')" class="p-1 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
-            </div>
+            ${m.custom ? `<button onclick="deleteMacro('${m.id}')" class="p-1 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-rose-400" title="Remove"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
           </div>
-          <input type="text" value="${m.value}" onchange="updateMacroValue('${m.id}', this.value)" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
-          <p class="text-[11px] text-slate-400 leading-relaxed">${m.notes || ''}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(m.value)}" onchange="updateMacroField('${m.id}','value',this.value)" class="font-mono text-sm font-bold text-white px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+            <input type="text" value="${escapeHtml(m.change || '')}" onchange="updateMacroField('${m.id}','change',this.value)" class="font-mono text-xs font-semibold text-emerald-400 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          </div>
+          <input type="text" value="${escapeHtml(m.notes || '')}" onchange="updateMacroField('${m.id}','notes',this.value)" placeholder="Add investor note..." class="w-full text-[11px] text-slate-400 bg-transparent border-b border-transparent hover:border-slate-800 focus:border-emerald-500 focus:outline-none pb-0.5" />
         </div>
       `).join('');
       safeIcons();
     }
 
-    function updateMacroValue(id, val) {
-      macros = macros.map(m => m.id === id ? { ...m, value: val } : m);
+    function updateMacroField(id, field, val) {
+      const m = macros.find(x => x.id === id);
+      if (!m) return;
+      m[field] = val.trim();
       safeSet('dp_macros_v2', macros);
       renderTopMacroStrip();
-      showToast('Macro tracker updated');
+      showToast(`${m.name} updated`);
     }
 
     function openMacroModal() {
@@ -1047,6 +1168,7 @@
       m.classList.remove('hidden'); m.classList.add('flex');
       safeIcons();
     }
+
     function closeMacroModal() {
       const m = document.getElementById('macroModal');
       m.classList.add('hidden'); m.classList.remove('flex');
@@ -1088,10 +1210,12 @@
       const gstCost = (baseCost + makingCost) * 0.03;
       const physicalTotal = baseCost + makingCost + gstCost;
 
-      const etfCost = baseCost * 1.005; // ~0.5% expense/tracking
+      const etfCost = baseCost * 1.005;
       const savings = physicalTotal - etfCost;
 
-      document.getElementById('goldCalcResults').innerHTML = `
+      const el = document.getElementById('goldCalcResults');
+      if (!el) return;
+      el.innerHTML = `
         <div class="rounded-xl bg-slate-950 border border-rose-500/25 p-3.5">
           <p class="text-[10px] uppercase text-slate-400">Physical Gold Landed Cost</p>
           <p class="font-mono text-base font-bold text-rose-400 mt-1">${formatINR(physicalTotal)}</p>
@@ -1111,7 +1235,7 @@
     }
 
     // =========================================================================
-    // 8. TAB 4 RENDERING: RISK AUDIT & CHART.JS (DEFENSIVE TRY/CATCH)
+    // 9. TAB 4 RENDERING: RISK AUDIT & CHART.JS
     // =========================================================================
     function renderRiskAudit() {
       const enriched = holdings.map(enrichHolding);
@@ -1159,7 +1283,9 @@
         }
       ];
 
-      document.getElementById('riskAuditGrid').innerHTML = cards.map(c => `
+      const el = document.getElementById('riskAuditGrid');
+      if (!el) return;
+      el.innerHTML = cards.map(c => `
         <div class="rounded-2xl border p-4 space-y-2 ${c.cls}">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-white">${c.title}</h3>
@@ -1175,7 +1301,6 @@
         if (typeof Chart === 'undefined') return;
         const enriched = holdings.map(enrichHolding);
 
-        // 1. Asset Allocation Doughnut
         const catTotals = { 'ETF': 0, 'Direct Equity': 0, 'REIT': 0 };
         enriched.forEach(h => { catTotals[h.category] = (catTotals[h.category] || 0) + h.curVal; });
 
@@ -1196,14 +1321,11 @@
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              plugins: {
-                legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } }
-              }
+              plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } } }
             }
           });
         }
 
-        // 2. Top Winners & Losers Bar Chart
         const sortedPnl = [...enriched].sort((a, b) => b.pnl - a.pnl);
         const topAndBottom = [...sortedPnl.slice(0, 4), ...sortedPnl.slice(-4)];
 
@@ -1233,48 +1355,276 @@
             }
           });
         }
-      } catch (e) {
-        // Safely ignore Chart.js errors so UI never breaks
-      }
+      } catch (e) {}
     }
 
     // =========================================================================
-    // 9. GEMINI API INTEGRATION (EXPONENTIAL BACKOFF)
+    // 10. DUAL-MODE GEMINI API & BUILT-IN LOCAL INTELLIGENCE ENGINE
     // =========================================================================
-    async function callGeminiAPI(prompt, systemInstruction) {
-      const apiKey = "";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    function updateAiStatusIndicator() {
+      const key = (safeGet('dalalpulse_gemini_api_key', '') || '').trim();
+      const dot = document.getElementById('aiStatusDot');
+      const label = document.getElementById('aiModeLabel');
+      if (dot) {
+        dot.className = key
+          ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0'
+          : 'w-2 h-2 rounded-full bg-sky-400 shrink-0';
+      }
+      if (label) {
+        label.textContent = key ? 'Mode: Custom Gemini API Key (Active)' : 'Mode: Preview / Auto (No Key Saved)';
+      }
+    }
+
+    function openAiSettingsModal() {
+      const m = document.getElementById('aiSettingsModal');
+      const input = document.getElementById('geminiApiKeyInput');
+      const status = document.getElementById('apiKeyTestStatus');
+      if (input) input.value = safeGet('dalalpulse_gemini_api_key', '') || '';
+      if (status) status.classList.add('hidden');
+      updateAiStatusIndicator();
+      m.classList.remove('hidden'); m.classList.add('flex');
+      safeIcons();
+    }
+
+    function closeAiSettingsModal() {
+      const m = document.getElementById('aiSettingsModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('geminiApiKeyInput');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    async function saveAndTestApiKey() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const status = document.getElementById('apiKeyTestStatus');
+      const btn = document.getElementById('saveTestKeyBtn');
+      const key = (input?.value || '').trim();
+
+      if (!key) {
+        status.className = 'text-xs px-3 py-2 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-300';
+        status.textContent = 'Please paste a Gemini API key first.';
+        status.classList.remove('hidden');
+        return;
+      }
+
+      safeSet('dalalpulse_gemini_api_key', key);
+      updateAiStatusIndicator();
+      btn.disabled = true;
+      btn.textContent = 'Testing Key...';
+      status.classList.add('hidden');
+
+      try {
+        await callGeminiAPI('Reply with strictly: OK', 'You are a connectivity test.', key);
+        status.className = 'text-xs px-3 py-2 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-300 font-medium';
+        status.textContent = 'Verified! Your Gemini API key is saved and working on web & mobile.';
+        status.classList.remove('hidden');
+        document.getElementById('briefingAlertSlot')?.classList.add('hidden');
+        showToast('Gemini API key verified & saved');
+      } catch (err) {
+        status.className = 'text-xs px-3 py-2 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-300';
+        status.textContent = `Key test failed (${err.detail || err.message}). Double-check the key in Google AI Studio.`;
+        status.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save & Test Key';
+      }
+    }
+
+    function clearApiKey() {
+      safeSet('dalalpulse_gemini_api_key', '');
+      const input = document.getElementById('geminiApiKeyInput');
+      const status = document.getElementById('apiKeyTestStatus');
+      if (input) input.value = '';
+      if (status) {
+        status.className = 'text-xs px-3 py-2 rounded-xl border bg-slate-950 border-slate-700 text-slate-300';
+        status.textContent = 'Custom API key cleared. Switched back to Preview/Auto mode.';
+        status.classList.remove('hidden');
+      }
+      updateAiStatusIndicator();
+      showToast('API key cleared');
+    }
+
+    async function callGeminiAPI(prompt, systemInstruction, overrideKey) {
+      const userKey = (overrideKey !== undefined ? overrideKey : (safeGet('dalalpulse_gemini_api_key', '') || '')).trim();
       const payload = {
         contents: [{ parts: [{ text: prompt }] }],
         systemInstruction: { parts: [{ text: systemInstruction }] }
       };
 
-      const delays = [1000, 2000, 4000];
+      // Mode 1: Custom User Key (Standalone Web / Mobile PWA)
+      if (userKey) {
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        let lastErr = null;
+        for (const model of models) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(userKey)}`;
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.status === 404 && model === 'gemini-2.5-flash') continue;
+            if (!res.ok) {
+              const errObj = new Error('NEEDS_API_KEY');
+              errObj.detail = `HTTP ${res.status}`;
+              throw errObj;
+            }
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) return text;
+            throw new Error('Empty response');
+          } catch (err) {
+            lastErr = err;
+            if (err.message === 'NEEDS_API_KEY') throw err;
+          }
+        }
+        const finalErr = new Error('NEEDS_API_KEY');
+        finalErr.detail = lastErr?.message || 'Network/CORS error';
+        throw finalErr;
+      }
+
+      // Mode 2: Preview / Auto Mode (Gemini Chat Preview Proxy)
+      const previewUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`;
+      const delays = [800, 1600];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
-          const res = await fetch(url, {
+          const res = await fetch(previewUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            const authErr = new Error('NEEDS_API_KEY');
+            authErr.detail = `HTTP ${res.status}`;
+            throw authErr;
+          }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (text) return text;
           throw new Error('Empty response');
         } catch (err) {
+          if (err.message === 'NEEDS_API_KEY') throw err;
           if (attempt < delays.length) {
             await new Promise(r => setTimeout(r, delays[attempt]));
           } else {
-            throw err;
+            const netErr = new Error('NEEDS_API_KEY');
+            netErr.detail = err.message || 'Network error';
+            throw netErr;
           }
         }
       }
     }
 
+    function generateLocalBriefingText() {
+      const enriched = holdings.map(enrichHolding);
+      const totalInv = enriched.reduce((s, h) => s + h.invested, 0);
+      const totalCur = enriched.reduce((s, h) => s + h.curVal, 0);
+      const totalPnl = totalCur - totalInv;
+      const totalPct = totalInv > 0 ? (totalPnl / totalInv) * 100 : 0;
+
+      const sortedPnl = [...enriched].sort((a, b) => b.pnl - a.pnl);
+      const topWin = sortedPnl[0];
+      const topDrag = sortedPnl[sortedPnl.length - 1];
+
+      const slAlerts = enriched.filter(h => h.sl && h.sl > 0).map(h => {
+        const dist = ((h.ltp - h.sl) / h.ltp) * 100;
+        const status = dist <= 0 ? 'TRIGGERED (Review Exit)' : (dist <= 5 ? `NEAR STOP (${dist.toFixed(1)}% buffer)` : `Safe (${dist.toFixed(1)}% buffer)`);
+        return `- **${h.instrument}** (LTP ${formatINR(h.ltp)} | TSL ₹${h.sl}): **${status}**`;
+      }).join('\n');
+
+      const waareeVal = enriched.find(h => h.instrument === 'WAAREEENER')?.curVal || 0;
+      const syrmaVal = enriched.find(h => h.instrument === 'SYRMA')?.curVal || 0;
+      const concPct = totalCur > 0 ? (((waareeVal + syrmaVal) / totalCur) * 100).toFixed(1) : '0.0';
+      const goldVal = enriched.filter(h => h.instrument.includes('GOLD')).reduce((s, h) => s + h.curVal, 0);
+      const goldPct = totalCur > 0 ? ((goldVal / totalCur) * 100).toFixed(1) : '0.0';
+
+      const macroLines = macros.slice(0, 6).map(m => `- **${m.name}:** ${m.value} (${m.change || '—'}) — ${m.notes || 'Active tracker'}`).join('\n');
+      const idxLines = benchmarks.map(b => `- **${b.name} (${b.level}):** Support **${b.support}** | Resistance **${b.resistance}** (${b.change})`).join('\n');
+
+      return `### 1. 4-Metric Macro Synthesis (Instant Local Engine)
+${macroLines}
+
+### 2. NSE Index Posture
+${idxLines}
+
+### 3. Portfolio Pulse & Trailing Stop-Loss Alerts
+- **Total Value:** ${formatINR(totalCur)} (Invested ${formatINR(totalInv)}) | **Net P&L:** ${totalPnl >= 0 ? '+' : ''}${formatINR(totalPnl)} (${totalPct >= 0 ? '+' : ''}${totalPct.toFixed(2)}%)
+- **Top Winner:** **${topWin.instrument}** (+${formatINR(topWin.pnl)} / +${topWin.netChg.toFixed(1)}%) | **Biggest Drag:** **${topDrag.instrument}** (${formatINR(topDrag.pnl)} / ${topDrag.netChg.toFixed(1)}%)
+${slAlerts || '- No trailing stops set yet.'}
+
+### 4. Risk Radar & Actionable Checklist
+- **Concentration Watch:** WAAREEENER + SYRMA account for **${concPct}%** of portfolio value. Respect trailing stops rather than averaging down prematurely.
+- **Gold ETF Hedge Check:** Current Gold ETF weight is **${goldPct}%** vs. your **10–15% target**. Use Gold ETFs (e.g., Gold BeES) instead of physical Bengaluru gold to avoid 17–25% GST & making-charge friction.`;
+    }
+
+    function runInstantLocalBriefing() {
+      document.getElementById('briefingAlertSlot')?.classList.add('hidden');
+      const text = generateLocalBriefingText();
+      const nowStr = new Date().toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' • Local';
+      const newItem = { id: 'loc-' + Date.now(), date: nowStr, content: text };
+      briefings.unshift(newItem);
+      if (briefings.length > 7) briefings.pop();
+      activeBriefingId = newItem.id;
+      safeSet('dp_briefings_v2', briefings);
+      renderBriefingSection();
+      showToast('Instant Local Briefing generated');
+    }
+
+    function generateLocalStockAnalysis(e) {
+      const totalCur = holdings.reduce((s, x) => s + (x.qty * x.ltp), 0) || 1;
+      const weightPct = ((e.curVal / totalCur) * 100).toFixed(1);
+      const slLine = e.sl
+        ? `Trailing Stop-Loss set at **₹${e.sl}** (${(((e.ltp - e.sl) / e.ltp) * 100).toFixed(1)}% below LTP).`
+        : `No trailing stop-loss set. Consider setting a protective stop ~7–10% below LTP (**₹${(e.ltp * 0.92).toFixed(0)}**) if this is a momentum position.`;
+      const action = e.netChg >= 30
+        ? 'Strong unrealized winner — protect gains by trailing your stop-loss upward rather than chasing.'
+        : (e.netChg <= -12
+          ? 'In drawdown — avoid averaging down until price reclaims short-term momentum on strong volume.'
+          : 'Trading near cost basis — hold as part of core allocation and monitor sector/macro cues.');
+
+      return `### 1. Position & Risk Snapshot (Instant Local Engine)
+- **Ticker:** ${e.instrument} (${e.category}) | **Portfolio Weight:** ${weightPct}%
+- **Position:** Qty ${e.qty} @ Avg ${formatINR(e.avg)} → LTP ${formatINR(e.ltp)}
+- **Unrealized P&L:** ${e.pnl >= 0 ? '+' : ''}${formatINR(e.pnl)} (${e.netChg >= 0 ? '+' : ''}${e.netChg.toFixed(2)}%)
+
+### 2. Stop-Loss & Risk Guidance
+- ${slLine}
+- **Actionable Take:** ${action}`;
+    }
+
+    function renderNeedsKeyAlert(containerEl, onLocalActionCall) {
+      containerEl.innerHTML = `
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-3">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+            <div class="text-xs text-amber-100/90 leading-relaxed">
+              <p class="font-bold text-amber-300">Live Gemini AI requires a free API key when running outside Gemini chat preview (web/mobile app).</p>
+              <p class="mt-1 text-amber-200/80">Add your free Google AI Studio key once (stays 100% private in your browser), or run our zero-API Local Intelligence Engine right now.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openAiSettingsModal()" class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Set Free Gemini API Key
+            </button>
+            <button onclick="${onLocalActionCall}" class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold transition">
+              <i data-lucide="cpu" class="w-3.5 h-3.5 text-sky-400"></i> Generate Instant Local Briefing
+            </button>
+          </div>
+        </div>
+      `;
+      containerEl.classList.remove('hidden');
+      safeIcons();
+    }
+
     async function generateDailyBriefing() {
       const btn = document.getElementById('generateBriefingBtn');
+      const alertSlot = document.getElementById('briefingAlertSlot');
       const origHtml = btn.innerHTML;
+      alertSlot.classList.add('hidden');
       btn.disabled = true;
       btn.innerHTML = `<span class="animate-pulse">Generating AI Briefing...</span>`;
 
@@ -1290,7 +1640,7 @@
 
       try {
         const text = await callGeminiAPI(prompt, 'You are an expert Indian NSE equity & macro analyst advising a disciplined retail investor in Bengaluru. Be concise, data-driven, and practical.');
-        const nowStr = new Date().toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        const nowStr = new Date().toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' • Gemini';
         const newItem = { id: 'br-' + Date.now(), date: nowStr, content: text };
         briefings.unshift(newItem);
         if (briefings.length > 7) briefings.pop();
@@ -1299,12 +1649,18 @@
         renderBriefingSection();
         showToast('New AI Morning Briefing generated');
       } catch (e) {
-        showToast('AI service busy—showing latest saved briefing');
+        renderNeedsKeyAlert(alertSlot, 'runInstantLocalBriefing()');
       } finally {
         btn.disabled = false;
         btn.innerHTML = origHtml;
         safeIcons();
       }
+    }
+
+    function runInstantLocalStock(instrument) {
+      const h = holdings.find(x => x.instrument === instrument);
+      if (!h) return;
+      document.getElementById('stockAiBody').innerHTML = renderMarkdown(generateLocalStockAnalysis(enrichHolding(h)));
     }
 
     async function askAiStock(instrument) {
@@ -1313,8 +1669,9 @@
       const e = enrichHolding(h);
 
       const modal = document.getElementById('stockAiModal');
+      const body = document.getElementById('stockAiBody');
       document.getElementById('stockAiTitle').textContent = `AI Brief: ${e.instrument}`;
-      document.getElementById('stockAiBody').innerHTML = `<p class="text-slate-400 animate-pulse py-6 text-center">Analyzing ${e.instrument} position &amp; trailing stop-loss...</p>`;
+      body.innerHTML = `<p class="text-slate-400 animate-pulse py-6 text-center">Analyzing ${e.instrument} position &amp; trailing stop-loss...</p>`;
       modal.classList.remove('hidden'); modal.classList.add('flex');
       safeIcons();
 
@@ -1322,9 +1679,9 @@
 
       try {
         const text = await callGeminiAPI(prompt, 'You are a concise Indian NSE equity advisor. Give clear, bulleted, actionable risk-management advice.');
-        document.getElementById('stockAiBody').innerHTML = renderMarkdown(text);
+        body.innerHTML = renderMarkdown(text);
       } catch (err) {
-        document.getElementById('stockAiBody').innerHTML = `<p class="text-rose-400">Could not reach AI service right now. Please try again in a moment.</p>`;
+        renderNeedsKeyAlert(body, `runInstantLocalStock('${e.instrument}')`);
       }
     }
 
@@ -1334,10 +1691,11 @@
     }
 
     // =========================================================================
-    // 10. INITIALIZE APP ON DOMCONTENTLOADED
+    // 11. INITIALIZE APP ON DOMCONTENTLOADED
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       initPWA();
+      updateAiStatusIndicator();
       renderTopMacroStrip();
       renderBenchmarks();
       renderBriefingSection();
@@ -1347,7 +1705,6 @@
       calculateGoldEfficiency();
       switchTab('briefing');
 
-      // Drag & Drop CSV support
       const dz = document.getElementById('csvDropZone');
       if (dz) {
         dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('border-emerald-500'); });
